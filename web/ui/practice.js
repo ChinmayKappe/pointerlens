@@ -1,8 +1,8 @@
 // Practice: draw the memory for a line, or write the line for a picture.
-import { makeTask, nextIdea, nextMode, IDEAS } from '../core/practice.js';
+import { makeTask, nextIdea, nextMode, ideasOf } from '../core/practice.js';
 import { checkLine } from '../core/whatif.js';
 import { makeCode } from '../core/classcode.js';
-import { t, problemText } from '../core/i18n.js';
+import { t, problemText, codeLanguage } from '../core/i18n.js';
 import { diagram, esc } from './diagram.js';
 import { colour, listing } from './editor.js';
 import { makeBoard } from './board.js';
@@ -15,7 +15,7 @@ export function makePractice() {
 
   function next(idea = null) {
     const record = load('record', {});
-    idea ||= nextIdea(record, Math.random, task?.idea);
+    idea ||= nextIdea(record, Math.random, task?.idea, ideasOf(codeLanguage()));
     task = makeTask(idea, nextMode(idea, record));
     answered = false; state = null; show();
   }
@@ -24,7 +24,7 @@ export function makePractice() {
   function show() {
     board?.destroy(); board = null;
     const write = task.mode === 'write', lines = task.source.split('\n');
-    if (write) lines[task.line - 1] = '    ____;';
+    if (write) lines[task.line - 1] = `${/^\s*/.exec(lines[task.line - 1])[0]}____${codeLanguage() === 'c' ? ';' : ''}`;
     $('task').innerHTML = `<div class="paper-code"><h2>${t(write ? 'task_write' : 'task_draw')}</h2><pre class="listing" tabindex="0">${listing(lines.join('\n'), new Map([[task.line, 'now']]))}</pre></div><div id="work"></div>`;
     if (!write) { board = makeBoard($('work'), task.question, { onFirst: r => done(r.correct), onDone: () => next(), nextLabel: () => t('another') }); return; }
     const { steps } = task.result, { index, end } = task.question, all = $('work').clientWidth, room = all > 650 ? all / 2 - 24 : all - 30;
@@ -49,7 +49,7 @@ export function makePractice() {
 
   function progress() {
     const record = load('record', {});
-    $('progress').innerHTML = IDEAS.map(id => {
+    $('progress').innerHTML = ideasOf(codeLanguage()).map(id => {
       const { right = 0, wrong = 0 } = record[id] || {}, all = right + wrong;
       return `<li><button type="button" data-idea="${id}"><span>${esc(t(id))}</span><span class="bar" aria-hidden="true"><i style="width:${all ? (100 * right) / all : 0}%"></i></span><small>${all ? t('right_of', { right, all }) : t('not_tried')}</small></button></li>`;
     }).join('');
@@ -61,5 +61,5 @@ export function makePractice() {
   $('clear').onclick = () => { save('record', {}); progress(); };
   $('copy-code').onclick = async () => { const ok = await copy($('my-code').value); if (!ok) $('my-code').select(); $('copy-code').textContent = t(ok ? 'copied' : 'copy_failed'); setTimeout(() => { $('copy-code').textContent = t('copy'); }, 2000); };
   next();
-  return { translate() { show(); progress(); }, refresh: progress };
+  return { translate() { show(); progress(); }, refresh: progress, codeChanged() { task = null; next(); progress(); } };
 }

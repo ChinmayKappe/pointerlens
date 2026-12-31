@@ -1,4 +1,4 @@
-import { setLanguage, getLanguage, t } from '../core/i18n.js';
+import { setLanguage, getLanguage, setCodeLanguage, codeLanguage, t } from '../core/i18n.js';
 import { makeLab } from './lab.js';
 import { makePractice } from './practice.js';
 import { makeTeacher } from './teacher.js';
@@ -11,6 +11,7 @@ const TABS = ['lab', 'practice', 'class', 'get'];
 const words = () => {
   root.lang = getLanguage();
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-code]').forEach(e => { e.setAttribute('aria-pressed', e.dataset.code === codeLanguage()); });
   document.querySelectorAll('[data-label]').forEach(e => { e.setAttribute('aria-label', t(e.dataset.label)); });
 };
 
@@ -19,11 +20,13 @@ if (code) {
   document.body.classList.add('embedded');
   setLanguage(document.body.dataset.language || 'en'); words();
   const lab = makeLab({ post: m => code.postMessage(m) });
-  addEventListener('message', ({ data }) => { if (data.type === 'code') lab.open(data.source); else if (data.type === 'line') lab.goLine(data.line); else if (data.type === 'language') { setLanguage(data.language); words(); lab.translate(); } });
+  addEventListener('message', ({ data }) => { if (data.type === 'code') { if (data.language !== codeLanguage()) { setCodeLanguage(data.language); words(); lab.translate(); } lab.open(data.source); } else if (data.type === 'line') lab.goLine(data.line); else if (data.type === 'language') { setLanguage(data.language); words(); lab.translate(); } });
   code.postMessage({ type: 'ready' });
 } else {
-  setLanguage(load('language', 'en')); $('language').value = getLanguage(); words();
-  const parts = { lab: makeLab() }, makers = { practice: makePractice, class: makeTeacher };
+  setLanguage(load('language', 'en')); setCodeLanguage(load('code', 'c')); $('language').value = getLanguage(); words();
+  const setCode = l => { if (l === codeLanguage()) return; setCodeLanguage(l); save('code', l); words(); for (const p of Object.values(parts)) (p.codeChanged || p.translate)(); };
+  document.querySelectorAll('[data-code]').forEach(b => { b.onclick = () => setCode(b.dataset.code); });
+  const parts = { lab: makeLab({ setCode }) }, makers = { practice: makePractice, class: makeTeacher };
   const open = () => {
     const wanted = location.hash.slice(1), name = TABS.includes(wanted) ? wanted : 'lab';
     for (const id of TABS) { $(id).hidden = id !== name; document.querySelector(`nav a[href="#${id}"]`).toggleAttribute('aria-current', id === name); }

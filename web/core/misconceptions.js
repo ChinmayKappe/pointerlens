@@ -3,7 +3,10 @@
 // Each rule works out what memory would look like if the wrong idea were true,
 // and matches only if the student drew exactly that. No AI is used.
 
+import { PYTHON_IDEAS } from './python.js';
+
 export const MISCONCEPTIONS = ['value_copy_moves_pointer', 'pointer_copy_copies_value', 'call_changes_arguments', 'free_sets_null', 'plus_one_is_one_byte', 'new_pointer_is_null', 'array_is_copied'];
+export const ALL_IDEAS = [...MISCONCEPTIONS, ...PYTHON_IDEAS];
 
 const NAME = '[A-Za-z_]\\w*';
 const line = pattern => new RegExp(`^${pattern.replace(/NAME/g, NAME).replace(/ /g, '\\s*')};`);
@@ -67,7 +70,7 @@ function freeSetsNull(q, said) {
   return p && q.after.values.get(p) === 'freed' && said.get(p) === 'null' ? found('free_sets_null', { p: m[1] }) : null;
 }
 
-/** p = p + 1, p++, p += 2 : the arrow moved by bytes, or the value in the box went up. */
+/** p = p + 1, p++, p += 2 : the arrow moved by bytes, not by whole boxes. */
 function pointerStep(q, said) {
   const m = line('(NAME) = (NAME) \\+ (\\d+) ').exec(q.source) || line('(NAME) (\\+=) (\\d+) ').exec(q.source) || line('(NAME) (\\+\\+) ').exec(q.source) || line('(?:\\+\\+) (NAME) ').exec(q.source);
   if (!m) return null;

@@ -60,6 +60,11 @@ export function story(result, problem) {
     case 'out_of_bounds': if (problem.madeLine) add('made', made); else add('declared', declaredAt(steps, { ...problem, name: problem.object || problem.name })); if (problem.setStep != null) add('moved', { step: problem.setStep, line: problem.setLine }); add('outside', here); break;
     case 'divide_by_zero': add('became_zero', lastChange(steps, problem)); add('used', here); break;
     case 'use_after_return': if (problem.setStep != null) add('kept', { step: problem.setStep, line: problem.setLine }); add('used', here); break;
+    case 'python':
+      if (problem.madeLine) add('py_made', { step: problem.madeStep, line: problem.madeLine });
+      if (problem.changedLine) add('py_changed', { step: problem.changedStep, line: problem.changedLine });
+      if (problem.name && !problem.object && /^\w+$/.test(problem.name)) { const node = steps[problem.step].stack.at(-1)?.variables.find(v => v.name === problem.name); if (node) add(node.value === 'None' ? 'py_became_none' : problem.error === 'ZeroDivisionError' ? 'became_zero' : 'py_got_value', lastChange(steps, problem)); }
+      add('used', here); break;
     default: add('used', here);
   }
   return events.sort((a, b) => a.step - b.step);

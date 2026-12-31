@@ -39,6 +39,44 @@ const file = 'file://' + path.join(down, 'pointerlens.html');
     await cell(p, '0|a').click(); await p.fill('.pop input', 'cat'); await p.click('.pop form button'); assert.match(await p.locator('.pop .bad').innerText(), /not a number/);
     await p.click('[data-close]'); await p.click('[data-do=check]'); assert.match(await p.locator('.reply').innerText(), /Correct/); await p.click('[data-do=next]');
   });
+  await test('Python: switch, draw a wrong picture, get the line, add a box', async () => {
+    const q = await open(file), at = key => q.locator(`#memory [data-key="${key}"]`), say = () => q.locator('.reply').innerText();
+    await q.click('#lab [data-code=python]'); assert.match(await q.locator('#code').inputValue(), /b = a/); assert.match(await q.locator('#sample').innerText(), /default list/); assert.doesNotMatch(await q.locator('#sample').innerText(), /Double free/);
+    await toLine(q, 'b = a'); await q.click('#draw');
+    await at('0|b').click(); await q.click('.pop [data-set=new]'); await shot(q, 'py-draw'); await q.click('[data-do=check]');
+    assert.match(await say(), /b = a\.copy\(\)/); await q.click('[data-do=hint]'); await q.click('[data-do=hint]'); assert.match(await say(), /never copies an object/); await q.click('[data-do=show]'); await shot(q, 'py-reveal'); await q.click('[data-do=next]');
+    assert.match(await q.locator('#status').innerText(), /append/); await q.click('#draw');
+    await at('heap|list#1+').click(); await q.fill('.pop input', 'four'); await q.click('.pop form button'); assert.match(await q.locator('.pop .bad').innerText(), /quotes/);
+    await q.fill('.pop input', '4'); await q.click('.pop form button'); await shot(q, 'py-append'); await q.click('[data-do=check]'); assert.match(await say(), /Correct/); await q.click('[data-do=next]');
+    await q.selectOption('#sample', 'p11'); await toLine(q, 'stock["ruler"] = 7'); await q.click('#draw');
+    await at('heap|dict#1+').click(); await q.fill('.pop input', '"ruler"'); await q.click('.pop form button'); await q.fill('.pop input', '7'); await q.click('.pop form button'); await q.click('[data-do=check]'); assert.match(await say(), /Correct/); await q.click('[data-do=next]');
+    await q.click('#last'); assert.match(await q.locator('#problems').innerText(), /KeyError: 'bag'/); await shot(q, 'py-error');
+    await q.context().close();
+  });
+  await test('Python: drag an arrow to an object, and keep both programs', async () => {
+    const q = await open(file);
+    await q.click('#lab [data-code=python]'); await toLine(q, 'b = a'); await q.click('#draw');
+    const box = async s => { const l = q.locator(s); await l.scrollIntoViewIfNeeded(); return l.boundingBox(); }, a = await box('#memory [data-key="0|b"] rect'), b = await box('#memory [data-object="list#1"] rect');
+    await q.mouse.move(a.x + a.width / 2, a.y + 10); await q.mouse.down(); await q.mouse.move(a.x + 90, a.y + 5, { steps: 4 }); await q.mouse.move(b.x + 12, b.y + 12, { steps: 4 }); await q.mouse.up();
+    await q.click('[data-do=check]'); assert.match(await q.locator('.reply').innerText(), /Correct/); await q.click('[data-do=next]');
+    await q.fill('#code', 'mine = 1\nx = mine'); await q.waitForTimeout(450);
+    await q.click('#lab [data-code=c]'); assert.match(await q.locator('#code').inputValue(), /int main/);
+    await q.reload(); await q.click('#lab [data-code=python]'); assert.match(await q.locator('#code').inputValue(), /mine = 1/);
+    await q.fill('#code', 'n = input("How many? ")\nprint("<b>" + n)'); await q.waitForTimeout(450); await end(q); assert.match(await q.locator('#status').innerText(), /waiting for input/);
+    await q.fill('#stdin', '3'); await q.waitForTimeout(450); await end(q); assert.match(await q.locator('#printed').innerText(), /<b>3/);
+    await q.focus('#code'); await q.keyboard.press('Control+A'); await q.keyboard.type('for i in range(2):\nprint(i)'); assert.equal(await q.locator('#code').inputValue(), 'for i in range(2):\n    print(i)');
+    await q.context().close();
+  });
+  await test('Python practice, and Marathi', async () => {
+    const q = await open(file + '#practice');
+    await q.click('#practice [data-code=python]'); assert.equal(await q.locator('#progress button').count(), 8); await shot(q, 'py-practice');
+    await q.locator('#progress button').nth(0).click(); const target = await q.locator('#work [data-key]').evaluateAll(l => l.map(x => x.dataset.key).find(k => document.querySelector(`[data-key="${CSS.escape(k)}"]`).classList.contains('blank')));
+    await q.locator(`#work [data-key="${target}"]`).click(); await q.click('.pop [data-set=new]'); await q.click('[data-do=check]'); assert.match(await q.locator('.reply').innerText(), /not right yet/);
+    assert.match(await q.locator('#my-code').inputValue(), /^PL2-/);
+    await q.selectOption('#language', 'mr'); assert.match(await q.locator('#progress').innerText(), /list कॉपी होते/); await shot(q, 'py-marathi');
+    await q.click('#practice [data-code=c]'); assert.equal(await q.locator('#progress button').count(), 7);
+    await q.context().close();
+  });
   await test('time machine for a double free', async () => {
     await p.selectOption('#sample', '13');
     const s = p.locator('.story button'); assert.equal(await s.count(), 3);
@@ -59,7 +97,8 @@ const file = 'file://' + path.join(down, 'pointerlens.html');
     await p.locator('#editor pre', { hasText: 'second' }).waitFor(); await p.click('#follow'); assert.equal(await p.locator('#followed').innerText(), '');
   });
   await test('every sample opens at every step', async () => {
-    for (const v of await p.locator('#sample option').evaluateAll(o => o.map(x => x.value).filter(Boolean))) { await p.selectOption('#sample', v); for (let i = 0; i < 12 && !(await p.locator('#next').isDisabled()); i++) await p.click('#next'); assert.ok(await p.locator('#memory svg, #memory .quiet').count()); }
+    for (const language of ['python', 'c']) { await p.click(`#lab [data-code=${language}]`);
+    for (const v of await p.locator('#sample option').evaluateAll(o => o.map(x => x.value).filter(Boolean))) { await p.selectOption('#sample', v); for (let i = 0; i < 12 && !(await p.locator('#next').isDisabled()); i++) await p.click('#next'); assert.ok(await p.locator('#memory svg, #memory .quiet').count()); } }
   });
   await test('practice: draw, then write the line', async () => {
     await p.click('nav a[href="#practice"]');
@@ -75,7 +114,7 @@ const file = 'file://' + path.join(down, 'pointerlens.html');
   });
   await test('teacher page, Marathi, offline download', async () => {
     const code = await p.inputValue('#my-code');
-    await p.click('nav a[href="#class"]'); await p.waitForSelector('.heat'); assert.equal(await p.locator('.heat tbody tr').count(), 7); await shot(p, 'class');
+    await p.click('nav a[href="#class"]'); await p.waitForSelector('.heat'); assert.equal(await p.locator('.heat tbody tr').count(), 15); await shot(p, 'class');
     await p.fill('#codes', code); assert.equal(await p.locator('.heat thead th').count(), 3);
     await p.selectOption('#language', 'mr'); assert.match(await p.locator('#class h1').innerText(), /वर्गाची/);
     await p.click('nav a[href="#lab"]'); await p.selectOption('#sample', '11'); await shot(p, 'marathi'); await p.selectOption('#language', 'en');
@@ -86,7 +125,7 @@ const file = 'file://' + path.join(down, 'pointerlens.html');
   await test('no sideways scrolling on phones and in narrow panes', async () => {
     for (const width of [360, 400, 700]) for (const colorScheme of ['light', 'dark']) {
       const q = await open(file, { viewport: { width, height: 800 }, colorScheme, hasTouch: true });
-      for (const tab of ['lab', 'practice', 'class', 'get']) { await q.click(`nav a[href="#${tab}"]`); if (tab === 'lab') { await q.selectOption('#sample', '15'); await q.click('#last'); await q.click('#prev'); } const w = await q.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= width, `${tab} at ${width}: ${w}`); if (width === 400) await shot(q, `phone-${tab}-${colorScheme}`); }
+      for (const tab of ['lab', 'practice', 'class', 'get']) { await q.click(`nav a[href="#${tab}"]`); if (tab === 'lab') { await q.selectOption('#sample', '15'); await q.click('#last'); await q.click('#prev'); } const w = await q.evaluate(() => document.documentElement.scrollWidth); assert.ok(w <= width, `${tab} at ${width}: ${w}`); if (['lab', 'practice'].includes(tab)) { await q.click(`#${tab} [data-code=python]`); if (tab === 'lab') { await q.selectOption('#sample', 'p14'); await toLine(q, 'total += at.data'); } const v = await q.evaluate(() => document.documentElement.scrollWidth); assert.ok(v <= width, `Python ${tab} at ${width}: ${v}`); if (width === 400) await shot(q, `phone-py-${tab}-${colorScheme}`, true); await q.click(`#${tab} [data-code=c]`); } if (width === 400) await shot(q, `phone-${tab}-${colorScheme}`); }
       await q.context().close();
     }
   });

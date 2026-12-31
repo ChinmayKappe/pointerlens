@@ -48,3 +48,6 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
 @media(max-width:600px){.below{grid-template-columns:minmax(0,1fr)}header select{margin-left:auto}nav{order:3;flex-basis:100%;gap:0}nav a{padding:0 9px}#progress button{grid-template-columns:minmax(0,1fr) 60px}#progress small{grid-column:1/-1}}
 @media(prefers-reduced-motion:no-preference){.box rect{transition:fill .2s}}
 @media print{header,.write,#controls,.more,footer{display:none}}
+.codes{display:inline-flex}.codes button{border-radius:0;margin:0}.codes button:first-child{border-radius:6px 0 0 6px}.codes button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}.codes button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.plus rect{fill:none;stroke:var(--pen);stroke-dasharray:3 4}.plus text{fill:var(--pen);font-weight:700}.tag{display:block;color:var(--soft);font-weight:400}
+.top .codes{margin-top:12px}

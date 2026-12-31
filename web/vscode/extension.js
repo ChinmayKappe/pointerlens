@@ -3,11 +3,11 @@ const vscode = require('vscode');
 
 let panel = null, target = null, mark, problems;
 
-const isC = d => d && ['c', 'cpp'].includes(d.languageId);
+const known = d => d && ['c', 'cpp', 'python'].includes(d.languageId);
 const language = () => vscode.workspace.getConfiguration('pointerlens').get('language');
 const editors = () => vscode.window.visibleTextEditors.filter(e => target && e.document.uri.toString() === target.uri.toString());
 
-function send() { if (panel && target) panel.webview.postMessage({ type: 'code', source: target.getText() }); }
+function send() { if (panel && target) panel.webview.postMessage({ type: 'code', language: target.languageId === 'python' ? 'python' : 'c', source: target.getText() }); }
 
 function show(line) {
   for (const editor of editors()) {
@@ -34,7 +34,7 @@ function report({ error, problems: found, warnings }) {
 
 async function open(context) {
   const editor = vscode.window.activeTextEditor;
-  if (isC(editor?.document)) target = editor.document;
+  if (known(editor?.document)) target = editor.document;
   if (panel) { panel.reveal(undefined, true); send(); return; }
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   panel = vscode.window.createWebviewPanel('pointerlens', 'PointerLens', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: [media] });
@@ -57,7 +57,7 @@ function activate(context) {
   context.subscriptions.push(mark, problems,
     vscode.commands.registerCommand('pointerlens.open', () => open(context)),
     vscode.workspace.onDidChangeTextDocument(e => { if (panel && e.document === target) { clearTimeout(timer); timer = setTimeout(send, 400); } }),
-    vscode.window.onDidChangeActiveTextEditor(e => { if (panel && isC(e?.document) && e.document !== target) { show(null); target = e.document; send(); } }),
+    vscode.window.onDidChangeActiveTextEditor(e => { if (panel && known(e?.document) && e.document !== target) { show(null); target = e.document; send(); } }),
     vscode.window.onDidChangeTextEditorSelection(e => { if (panel && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && e.textEditor.document === target) panel.webview.postMessage({ type: 'line', line: e.selections[0].active.line + 1 }); }),
     vscode.window.onDidChangeActiveColorTheme(() => { if (panel) { panel.dispose(); open(context); } }),
     vscode.workspace.onDidChangeConfiguration(e => { if (e.affectsConfiguration('pointerlens')) panel?.webview.postMessage({ type: 'language', language: language() }); }));

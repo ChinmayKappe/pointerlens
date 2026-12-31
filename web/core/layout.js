@@ -1,6 +1,7 @@
 // Decides where every box, word and arrow of the memory diagram goes. The stack
 // is the left column and the heap the right one. Nothing here touches the page.
 import { leaves } from './compare.js';
+import { pythonDrawing } from './python.js';
 
 export const CELL = 32;
 const CH = 8.5, PAD = 14, GAP = 18, PER_ROW = 8, TITLE = 32, BETWEEN = 104;
@@ -21,6 +22,7 @@ const plain = n => `${n.initialised}${n.value}${n.target?.status || ''}`;
 export function cellText(n) {
   if (n.blank) return '';
   if (!n.initialised) return '?';
+  if (n.kind === 'py') return n.value.length > 24 ? `${n.value.slice(0, 23)}…` : n.value;
   if (n.kind === 'pointer') {
     const t = n.target;
     if (t.status === 'text') return `"${t.text.length > 18 ? t.text.slice(0, 17) + '…' : t.text}"`.replace(/\n/g, '\\n');
@@ -44,6 +46,7 @@ export function layout(step, previous = null, { addresses = false, marks = null,
     if (!n.initialised && !n.blank) style = 'unset';
     if (BAD.includes(status)) style = 'bad';
     if (n.blank) style = 'blank';
+    if (n.plus) style = 'plus';
     if (marks?.has(key)) style = marks.get(key);
     const box = { x, y, w, h: CELL, style, text: cellText(n), key, place, left, right, node: n };
     out.boxes.push(box);
@@ -74,23 +77,23 @@ export function layout(step, previous = null, { addresses = false, marks = null,
       whole.set(`${Number(n.address)}|${n.label}`, { x, y, w, h: cy - 10 - y, left: true, right: true });
       return [w, cy - 10 - y];
     }
-    const w = width(list);
+    const w = width(list), per = n.python ? Math.max(1, Math.min(PER_ROW, Math.floor(400 / w))) : PER_ROW;
     list.forEach((e, i) => {
-      const row = Math.floor(i / PER_ROW), col = i % PER_ROW, cx = x + col * w, cy = y + row * (CELL + 24);
-      cell(e, place, cx, cy, w, col === 0, col === PER_ROW - 1 || i === list.length - 1);
-      word(cx + w / 2, cy + CELL + 9, String(i), 'small', { anchor: 'middle' });
+      const row = Math.floor(i / per), col = i % per, cx = x + col * w, cy = y + row * (CELL + 24);
+      cell(e, place, cx, cy, w, col === 0, col === per - 1 || i === list.length - 1);
+      if (!n.plain && !e.plus) word(cx + w / 2, cy + CELL + 9, String(i), 'small', { anchor: 'middle' });
     });
-    let h = (Math.floor((list.length - 1) / PER_ROW) + 1) * (CELL + 24) - 8;
+    let h = (Math.floor((list.length - 1) / per) + 1) * (CELL + 24) - 8;
     if (n.length > list.length) { word(x, y + h + 8, '…', 'small', { more: n.length }); h += 18; }
-    const size = [Math.min(list.length, PER_ROW) * w, h];
+    const size = [Math.min(list.length, per) * w, h];
     whole.set(`${Number(n.address)}|${n.label}`, { x, y, w: size[0], h, left: true, right: true });
     return size;
   };
   const struct = (n, place, x, y) => {
-    const names = Math.max(0, ...n.fields.map(f => f.name.length)) * CH + 12, outline = { x, y, w: 0, h: 0, style: 'outline', left: true, right: true };
-    out.boxes.push(outline);
-    let cy = y + 8, w = 0;
-    for (const f of n.fields) { word(x + 10, cy + CELL / 2, f.name, 'name'); const [fw, fh] = node(f, place, x + 10 + names, cy); w = Math.max(w, fw); cy += fh + 8; }
+    const names = Math.max(0, ...n.fields.map(f => f.name.length)) * CH + 12, outline = { x, y, w: 0, h: 0, style: 'outline', left: true, right: true }, { bare } = n;
+    if (!bare) out.boxes.push(outline);            // a Python object already has its own panel
+    let cy = y + (bare ? 0 : 8), w = 0;
+    for (const f of n.fields) { word(x + (bare ? 0 : 10), cy + CELL / 2, f.name, 'name'); const [fw, fh] = node(f, place, x + (bare ? 0 : 10) + names, cy); w = Math.max(w, fw); cy += fh + 8; }
     outline.w = names + w + 20; outline.h = cy - y;
     whole.set(`${Number(n.address)}|${n.label}`, outline);
     return [outline.w, outline.h];
@@ -103,8 +106,8 @@ export function layout(step, previous = null, { addresses = false, marks = null,
     const names = Math.max(addresses ? 5 : 0, ...list.map(v => v.name.length)) * CH + 14;
     let cy = y + TITLE + 8, w = 0;
     for (const v of list) {
-      word(x + PAD, cy + CELL / 2 - (addresses ? 7 : 0), v.name, 'name');
-      if (addresses) word(x + PAD, cy + CELL / 2 + 9, '…' + v.address.slice(-4), 'small');
+      word(x + PAD, cy + CELL / 2 - (addresses && v.address ? 7 : 0), v.name, 'name');
+      if (addresses && v.address) word(x + PAD, cy + CELL / 2 + 9, '…' + v.address.slice(-4), 'small');
       const [vw, vh] = node(v, place, x + PAD + names, cy);
       w = Math.max(w, vw); cy += vh + GAP;
     }
@@ -118,7 +121,7 @@ export function layout(step, previous = null, { addresses = false, marks = null,
   if (step.globals.length) show('', step.globals, 'global');
   const top = out.words.find(w => w.style === 'title' && w.text === '');
   if (top) top.globals = true;
-  step.stack.forEach((f, d) => show(`${f.function}()`, f.variables, String(d)));
+  step.stack.forEach((f, d) => show(f.function === '<module>' ? '<module>' : `${f.function}()`, f.variables, String(d)));
   for (const b of out.boxes) if (b.frame) b.w = stackW;
 
   const beside = stackW && !narrow, heapX = beside ? x + stackW + BETWEEN : x;
@@ -126,18 +129,22 @@ export function layout(step, previous = null, { addresses = false, marks = null,
   for (const b of step.heap) {
     const panel = { x: heapX, y: hy, w: 0, h: 0, style: b.freed ? 'freed' : 'panel', left: true, right: true, block: b.label }, cx = heapX + PAD, cy = hy + TITLE + 26;
     out.boxes.push(panel);
-    const leak = step.event === 'exit' && !b.freed;
+    const leak = step.event === 'exit' && !b.freed && !b.python;
     word(cx, hy + TITLE / 2 + 3, b.label, leak ? 'bad' : 'title');
-    word(cx, hy + TITLE + 8, '', 'small', { block: b, leak });
+    word(cx, hy + TITLE + 8, '', 'small', { block: b, leak, addresses });
     let size = [0, -8];
     if (!b.freed) {
-      if (!b.elements.length) {
+      if (b.python) {
+        if (b.node.kind === 'struct' && b.elements.length) size = struct({ ...b.node, bare: true }, 'heap', cx, cy);
+        else if (b.elements.length) size = array(b.elements, { ...b.node, python: true, address: b.address, label: b.label, length: b.size > b.elements.length ? b.size : 0 }, 'heap', cx, cy);
+        else size = [0, -8];
+      } else if (!b.elements.length) {
         const box = { x: cx, y: cy, w: 120, h: CELL, style: 'unset', text: b.blank ? '' : '?', left: true, right: true, untyped: true };
         out.boxes.push(box); byAddress.set(Number(b.address), box); size = [120, CELL];
       } else if (b.elements.length === 1) size = node(b.elements[0], 'heap', cx, cy);
       else size = array(b.elements, { ...b, length: Math.floor(b.size / b.elements[0].size) }, 'heap', cx, cy);
       if (pastEnd.has(b.label)) size = ghost(b.label, cx, cy, size);
-      whole.set(`${Number(b.address)}|${b.label}`, { x: cx, y: cy, w: size[0], h: size[1], left: true, right: true });
+      whole.set(`${Number(b.address)}|${b.label}`, b.python ? panel : { x: cx, y: cy, w: size[0], h: size[1], left: true, right: true });
     }
     panel.w = Math.max(size[0], 210) + 2 * PAD; panel.h = cy + size[1] + PAD - hy;
     if (b.freed) whole.set(`${b.label}`, panel);
@@ -172,7 +179,8 @@ export function layout(step, previous = null, { addresses = false, marks = null,
 }
 
 /** The step to draw while the student fills in a prediction. */
-export function drawingStep(question, answers, read) {
+export function drawingStep(question, answers, read, adding = true) {
+  if (question.python) return pythonDrawing(question, answers, adding);
   const { result, index, end } = question, before = result.steps[index], after = structuredClone(result.steps[end]);
   const known = new Map(before.heap.map(b => [b.label, b])), rows = new Map(question.rows.map(r => [r.key, r]));
   after.heap = after.heap.map(b => (known.has(b.label) ? structuredClone(known.get(b.label)) : { ...b, elements: b.elements.map(blankAll), blank: true }));

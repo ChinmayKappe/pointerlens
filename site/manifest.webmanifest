@@ -1,7 +1,7 @@
 {
  "name": "PointerLens",
  "short_name": "PointerLens",
- "description": "Draw what a line of C does to memory",
+ "description": "Draw what a line of C or Python does to memory",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

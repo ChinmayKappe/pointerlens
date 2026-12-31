@@ -1,5 +1,6 @@
 // Asks what a line will do to memory, and checks the student's picture.
 import { findMisconception } from './misconceptions.js';
+import { makePythonQuestion, checkPython, readPython } from './python.js';
 
 export class AnswerError extends Error { constructor(row, code, word) { super(code); this.row = row; this.code = code; this.word = word; } }
 
@@ -101,6 +102,7 @@ export function stepAfter(steps, index) {
 export function makeQuestion(result, index) {
   const { steps } = result, step = steps[index], end = stepAfter(steps, index);
   if (end < 0) return null;
+  if (result.language === 'python') return makePythonQuestion(result, index, end);
   const before = new Picture(step), after = new Picture(steps[end]), rows = [];
   for (const [key, value] of after.values) {
     const known = before.values.has(key), place = after.places.get(key);
@@ -117,6 +119,7 @@ export function makeQuestion(result, index) {
 /** Turns what the student wrote into a value. */
 export function readAnswer(typed, row, question) {
   const text = typed.trim(), bad = (code, word = text) => { throw new AnswerError(row, code, word); };
+  if (question.python) { try { return readPython(text, question); } catch (e) { return bad(e.code); } }
   if (text === '?') return 'unset';
   if (row.kind === 'pointer') {
     const word = text.replace(/^(->|→|&)\s*/, ''), special = { null: 'null', 0: 'null', freed: 'freed', dangling: 'freed', outside: 'outside', gone: 'gone', copy: 'copy' }[word.toLowerCase()];
@@ -138,6 +141,7 @@ export function readAnswer(typed, row, question) {
 }
 
 export function check(question, typed) {
+  if (question.python) return checkPython(question, typed);
   const predicted = new Map(), differences = [];
   for (const row of question.rows) {
     const answer = (typed[row.key] ?? '').trim(), value = answer ? readAnswer(answer, row, question) : null, real = question.after.values.get(row.key);

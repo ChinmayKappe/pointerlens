@@ -2,7 +2,8 @@
 
 ## Website, app and extension
 
-The newest part of the project runs C in the browser, with no compiler and no server.
+The newest part of the project runs C and Python in the browser, with no compiler,
+no installed Python and no server. A button switches between the two languages.
 
 | You want | Use |
 |---|---|
@@ -13,16 +14,17 @@ The newest part of the project runs C in the browser, with no compiler and no se
 
 What it does:
 
-- **Draw your memory**: the student draws what a line will do, by dragging arrows. Seven wrong ideas are recognised.
-- **The code you drew**: finds the C line that the wrong picture is right for, and runs it to be sure.
+- **Draw your memory**: the student draws what a line will do, by dragging arrows. Fifteen wrong ideas are recognised: seven for C, eight for Python.
+- **The code you drew**: finds the line that the wrong picture is right for, and runs it to be sure.
 - **Bug history**: every memory mistake is traced back to the lines that caused it.
 - **Practice**: endless new programs, more often about ideas the student gets wrong. Some ask the student to write the line for a picture.
 - **Class table**: students share a code with counts only; the teacher sees which idea to teach first.
-- **English and Marathi**. C error messages are in English only.
+- **English and Marathi**. Messages about code that cannot run are in English only.
 
 How it is made (`web/`):
 
 - `engine/`: a small C interpreter with real byte-level memory. It writes the same trace as `trace.py`.
+- `python/`: a small Python interpreter with the same trace format. Names point to objects.
 - `core/`: comparison, wrong ideas, the code you drew, bug history, practice, drawing layout, texts.
 - `ui/`: the page. `vscode/`: the extension. `build.mjs` makes everything in `downloads/` and `site/`.
 
@@ -37,11 +39,15 @@ in `web/`, run the build again and commit `site/`.
 Tests:
 
 ```bash
-cd web && npm test                  # engine and features
+cd web && npm test                  # engines and features
 ```
 
 ```bash
 python3 web/test/referee.py         # compares the engine with real GDB, step by step
+```
+
+```bash
+python3 web/test/referee_python.py  # compares the other engine with real Python 3.13
 ```
 
 ```bash
@@ -52,18 +58,52 @@ The referee compares 32 programs, 737 steps. One difference is allowed: when a
 recursive call returns to the same line one level up, GDB does not stop there and
 our engine does.
 
-Limits: it runs one file of beginner C. Files, `goto`, bit-fields and threads are
+The Python referee compares 44 programs, 899 steps: the line, every name, every
+object, which names share an object, and the printed text. It also compares 112
+lines of small expressions, with their error messages. Repeated stops on one line
+(one for each round of `[x for ...]`) are counted once.
+
+### Python
+
+An arrow goes from a name to its object. In a drawing the student chooses "a new
+object" when the line makes one, and presses `+` to add a box to an object that is
+already there. The new object is not shown before that, because it would give the
+answer away. What is inside a new object is not asked.
+
+| Wrong idea | Example line |
+|---|---|
+| `b = a` copies the list | `b = a` |
+| After `b = a` the names stay tied | `a = 6` |
+| `a = a + [3]` changes the old list | `a = a + [3]` |
+| `append` and `+=` make a new list | `a += [3]` |
+| `sort()` gives the list back | `b = a.sort()` |
+| A function changes my names | `double(x)` |
+| A function gets a copy of my list | `add_end(data)` |
+| A default list is new in every call | `second = add("cap")` |
+
+Python limits: no files, `with`, generators, decorators, `async`, bytes or modules other
+than `math`, `random` and `copy`. Simple values (numbers, text, True, None) are drawn
+inside the box to keep the picture small, although they are objects too. A program
+stops after 1000 steps or 330 calls inside each other. `random` gives the same
+numbers in every run. Sets of text keep the order in which it was added; in real
+Python that order changes from run to run.
+
+### C
+
+C limits: it runs one file of beginner C. Files, `goto`, bit-fields and threads are
 not supported. Memory addresses are realistic but not the same as on a real
 computer. Feedback comes from fixed rules; the AI tutor is not built yet.
 The heading font is Kalam (SIL Open Font License).
 
+
+## The desktop version (C only)
 
 A C memory visualizer that asks students to draw what they think memory looks
 like, then finds the misconception behind a wrong drawing.
 
 **Done:** Semester 1, Phases 1 to 4: sample programs, tracer, desktop
 visualizer, and the comparison engine with three misconception rules.
-**Next:** Phase 5: web page, drag-and-drop drawing, the other four rules.
+**Also done:** the web page with drag-and-drop drawing, all rules and Python (above).
 
 ## Run it (Linux)
 
@@ -104,7 +144,7 @@ with your own permissions, so only trace code you trust.
 | `compare.py` | Makes a question about a line and checks the student's answers |
 | `misconceptions.py` | The rules that name the wrong idea |
 | `predict_window.py` | The window where the student types a prediction |
-| `programs/` | 15 sample programs, each starting with its idea or bug |
+| `programs/` | 15 sample programs, each starting with its idea or bug. `programs/python/` has 15 for the web page |
 | `tests/` | Checks the traces (values worked out by hand), the layout, the window and the comparison |
 
 ## Reading the diagram

@@ -20,10 +20,10 @@ export function diagram(step, { previous = null, addresses = false, marks = null
   const d = low && low.width < wide.width ? low : wide, id = `d${++count}`;
   if (!d.boxes.length) return `<p class="quiet">${t('empty_memory')}</p>`;
   const boxes = d.boxes.map(b => {
-    const data = b.key ? ` data-key="${esc(b.key)}"` : b.untyped ? ' data-drop="1"' : '';
-    const name = b.key && `${b.node.label}: ${b.dot ? '→ ' + (b.node.target.label || '') : b.text || t('nothing')}`;
+    const data = b.block && editable ? ` data-object="${esc(b.block)}"` : b.key ? ` data-key="${esc(b.key)}"` : b.untyped ? ' data-drop="1"' : '';
+    const name = b.key && `${b.node.label}: ${b.node.plus ? t('add_box') : b.dot ? '→ ' + (b.node.target.label || '') : b.text || t('nothing')}`;
     const open = `<g class="box ${b.style}"${data}${editable && b.key ? ` tabindex="0" role="button" aria-label="${esc(name)}"` : ''}>`;
-    const text = b.dot ? `<circle cx="${b.x + b.w / 2}" cy="${b.y + CELL / 2}" r="4.5"/>` : b.text ? `<text x="${b.x + b.w / 2}" y="${b.y + CELL / 2 + 5}" text-anchor="middle">${esc(b.style === 'ghost' ? t('outside_box').split(' ')[0] : b.text)}</text>` : '';
+    const text = b.dot ? `<circle cx="${b.x + b.w / 2}" cy="${b.y + CELL / 2}" r="4.5"/>` : b.text ? `<text x="${b.x + b.w / 2}" y="${b.y + CELL / 2 + 5}" text-anchor="middle">${esc(b.node?.plus ? '+' : b.style === 'ghost' ? t('outside_box').split(' ')[0] : b.text)}</text>` : '';
     return `${open}${b.key ? `<title>${esc(`${b.node.type} ${name}`)}</title>` : ''}<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="${b.frame || b.block ? 6 : 2}"/>${text}</g>`;
   });
   const words = d.words.map(w => {
@@ -31,7 +31,10 @@ export function diagram(step, { previous = null, addresses = false, marks = null
     if (w.globals) text = t('globals');
     if (w.empty) text = t('no_vars');
     if (w.more) text = `… ${t('more', { n: w.more })}`;
-    if (w.block) { const b = w.block; text = t(b.freed ? 'block_freed' : w.leak ? 'block_leak' : 'block_line', { n: b.size, line: b.freed ? b.freed_line : b.allocated_line }); }
+    if (w.text === '<module>') text = t('main_program');
+    if (w.block?.python) { const b = w.block; text = b.fresh ? t('new_object_box') : `${t(b.node.kind === 'array' ? 'py_items' : 'py_parts', { n: b.size, line: b.allocated_line })}${w.addresses ? ` · id …${b.address.slice(-4)}` : ''}`; }
+    else if (w.block) { const b = w.block; text = t(b.freed ? 'block_freed' : w.leak ? 'block_leak' : 'block_line', { n: b.size, line: b.freed ? b.freed_line : b.allocated_line }); }
+    if (/^new#\d+$/.test(text)) text = t('new_object');
     return `<text class="${w.style}" x="${w.x}" y="${w.y + 5}"${w.anchor ? ` text-anchor="${w.anchor}"` : ''}>${esc(text)}</text>`;
   });
   const arrows = d.arrows.map(a => `<path class="arrow${a.bad || a.mark === 'wrong' ? ' bad' : a.changed || a.mark ? ' changed' : ''}" d="${smooth(a.points)}" marker-end="url(#${id}${a.bad || a.mark === 'wrong' ? 'b' : a.changed || a.mark ? 'c' : 'a'})"/>`);

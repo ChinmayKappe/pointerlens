@@ -2,6 +2,7 @@
 // student drew, and proves it by running the program with that statement.
 import { trace } from '../engine/interp.js';
 import { Picture, stepAfter } from './compare.js';
+import { pythonForPicture, runPythonWith, shape } from './python.js';
 
 const labelOf = key => key.slice(key.indexOf('|') + 1);
 const placeOf = key => key.slice(0, key.indexOf('|'));
@@ -70,6 +71,7 @@ function orders(list) { return list.length < 2 ? [list] : list.flatMap((x, i) =>
 
 /** Returns { code } or { nothing: true }, or null if no simple code fits. */
 export function codeForPicture(question, said) {
+  if (question.python) return pythonForPicture(question, said, stepAfter);
   const { before, source } = question;
   if (!/;\s*(\/\/.*|\/\*.*\*\/)?$/.test(source) || /^(for|while|if|else|do|switch|return|case|default|break|continue)\b/.test(source)) return null;
   if ([...said.values()].some(v => v === null || v === 'copy' || v === 'gone' || v === 'outside')) return null;
@@ -112,6 +114,13 @@ function prove(question, said, options) {
 /** For "write the code" tasks: does this line produce the wanted picture? */
 export function checkLine(question, code) {
   if (!code.trim()) return { ok: false, empty: true };
+  if (question.python) {
+    if (/#|:\s*$/.test(code)) return { ok: false, tooMuch: true };
+    const run = runPythonWith(question, code.trim(), stepAfter);
+    if (run.error) return { ok: false, error: run.error };
+    if (!run.after) return { ok: false, crashed: run.result.problems[0] || true };
+    return { ok: shape(run.after) === shape(question.result.steps[question.end]), after: run.after, step: run.after };
+  }
   if (/[{}]|\/[/*]/.test(code)) return { ok: false, tooMuch: true };
   const run = runWith(question, code.trim().endsWith(';') ? code : `${code};`);
   if (run.error) return { ok: false, error: run.error };

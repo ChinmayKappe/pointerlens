@@ -2,18 +2,21 @@
 import { check, readAnswer, AnswerError, showChar } from '../core/compare.js';
 import { codeForPicture } from '../core/whatif.js';
 import { drawingStep } from '../core/layout.js';
+import { newPlace, removePlace, objectOf } from '../core/python.js';
 import { t, ideaText } from '../core/i18n.js';
 import { diagram, esc } from './diagram.js';
 import { colour } from './editor.js';
 
 export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabel }) {
   const start = () => Object.fromEntries(question.rows.map(r => [r.key, r.before]));
-  const rows = new Map(question.rows.map(r => [r.key, r]));
+  const fixed = new Map(question.rows.map(r => [r.key, r])), { python } = question, blocks = question.result.steps[question.index].heap;
+  /** The row of a box. In Python the student can also add boxes to an object. */
+  const rowOf = key => fixed.get(key) ?? (python && key in answers ? { key, place: 'heap', label: key.slice(5), kind: 'py', before: null } : undefined);
   let answers = start(), report = null, drew = null, level = 0, first = true, focus = null;
 
   const marks = wrongOnly => {
     const out = new Map();
-    for (const r of question.rows) if ((answers[r.key] || '') !== r.before) out.set(r.key, 'drawn');
+    for (const key of Object.keys(answers)) if ((answers[key] || '') !== rowOf(key).before) out.set(key, 'drawn');
     if (report && !report.correct && wrongOnly) for (const d of report.differences) out.set(d.row.key, 'wrong');
     return out;
   };
@@ -21,13 +24,15 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
   const half = () => (root.clientWidth > 650 ? root.clientWidth / 2 - 24 : root.clientWidth - 30);
 
   function render() {
-    const mine = drawingStep(question, answers, readAnswer), real = question.result.steps[question.end], shown = report?.correct || level >= 3;
+    const shown = report?.correct || level >= 3, mine = drawingStep(question, answers, readAnswer, !shown), real = question.result.steps[question.end];
     let html = '';
     if (shown && !report?.correct) html += `<div class="pair"><figure><figcaption>${t('your_drawing')}</figcaption>${diagram(mine, { room: half(), marks: marks(true), label: t('your_drawing') })}</figure><figure><figcaption>${t('real_memory')}</figcaption>${diagram(real, { room: half(), marks: new Map(report.differences.map(d => [d.row.key, 'real'])) })}</figure></div>`;
     else html += `<p class="ask">${t('drawing')}</p>${shown ? '' : `<p class="quiet">${t('drawing_help')}</p>`}${diagram(shown ? real : mine, { room: root.clientWidth - 30, marks: marks(false), editable: !shown, label: t('your_drawing') })}`;
     root.innerHTML = `<div class="board">${html}<div class="reply" aria-live="polite">${reply()}</div><div class="row">${buttons(shown)}</div></div><div class="pop" hidden></div>`;
     if (focus) root.querySelector(`[data-key="${CSS.escape(focus)}"]`)?.focus();
   }
+
+  const word = v => (v === 'new' ? t('new_object') : v);
 
   function reply() {
     if (!report) return '';
@@ -39,7 +44,7 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
     const idea = report.misconception;
     if (level >= 1) html += `<p>${esc(ideaText(idea, 1))}</p>`;
     if (level >= 2) html += `<p>${esc(ideaText(idea, 2))}</p>`;
-    if (level >= 3) html += `<ul class="diffs">${report.differences.map(d => `<li>${esc(t('difference', { name: d.row.label, said: d.predicted || t('nothing'), real: d.actual }))}</li>`).join('')}</ul>`;
+    if (level >= 3) html += `<ul class="diffs">${report.differences.map(d => `<li>${esc(t('difference', { name: d.row.label, said: d.missing && d.row.key.startsWith('heap|') ? t('no_box') : word(d.predicted) || t('nothing'), real: d.extra ? t('no_box') : word(d.actual) }))}</li>`).join('')}</ul>`;
     return html;
   }
 
@@ -50,15 +55,39 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
   }
 
   function set(key, value) {
-    try { readAnswer(value || '?', rows.get(key), question); } catch (e) { if (e instanceof AnswerError) return t(`a_${e.code}`, { word: value }); throw e; }
+    try { if (value || !python) readAnswer(value || '?', rowOf(key), question); } catch (e) { if (e instanceof AnswerError) return t(`a_${e.code}`, { word: value }); throw e; }
     answers[key] = value; report = null; level = 0; focus = key; render();
     return null;
   }
 
+  const chip = (key, value, text) => `<button type="button" data-set="${esc(value)}"${answers[key] === value ? ' aria-pressed="true"' : ''}>${esc(text)}</button>`;
+  const form = (label, value, more = '') => `<form><input id="cell-value" aria-label="${esc(label)}" value="${esc(value)}" ${more} autocomplete="off" autocapitalize="off"><button class="main">${t('set')}</button></form>`;
+
+  /** The window for one Python box: a value, an arrow, or nothing at all. */
+  function pythonForm(key, row) {
+    const now = answers[key] ?? '', simple = now === 'new' || now.startsWith('->') ? '' : now, own = objectOf(key), block = own && blocks.find(b => b.label === own);
+    return `<p>${esc(t('value_of', { name: row.label }))}</p>${form(t('value_of', { name: row.label }), simple, `placeholder="${esc(t('value_example'))}"`)}
+      <p>${t('or_arrow')}</p><div class="chips">${blocks.map(b => chip(key, `-> ${b.label}`, `→ ${b.label}`)).join('')}${chip(key, 'new', `→ ${t('new_object')}`)}</div>${block && !block.fixed ? `<div class="chips"><button type="button" data-remove>${t('remove_box')}</button></div>` : ''}`;
+  }
+
+  /** "+" on an object: a list gets one more box, a dictionary or object first asks for the name. */
+  function add(label) {
+    const block = blocks.find(b => b.label === label);
+    if (block.node.kind === 'array') { const key = newPlace(block, '', answers); answers = { ...answers, [key]: '' }; changed(key); open(key); return; }
+    const dict = block.node.type === 'dict', text = t(dict ? 'new_key' : 'new_attribute', { name: label });
+    popup(`heap|${label}+`, `<p>${esc(text)}</p>${form(text, '', dict ? `placeholder="${esc(t('value_example'))}"` : '')}`);
+  }
+  const changed = key => { report = null; level = 0; focus = key; render(); };
+
   function open(key) {
-    const row = rows.get(key), pop = root.querySelector('.pop'), cell = root.querySelector(`[data-key="${CSS.escape(key)}"] rect`);
+    if (key.endsWith('+')) { add(key.slice(5, -1)); return; }
+    if (python && rowOf(key)) { popup(key, pythonForm(key, rowOf(key))); return; }
+    openC(key);
+  }
+
+  function openC(key) {
+    const row = rowOf(key), chip = (value, text) => `<button type="button" data-set="${esc(value)}"${answers[key] === value ? ' aria-pressed="true"' : ''}>${esc(text)}</button>`;
     if (!row) return;
-    const chip = (value, text) => `<button type="button" data-set="${esc(value)}"${answers[key] === value ? ' aria-pressed="true"' : ''}>${esc(text)}</button>`;
     let html = `<p>${esc(t(row.kind === 'pointer' ? 'arrow_of' : 'value_of', { name: row.label }))}</p>`;
     if (row.kind === 'pointer') {
       const type = question.after.nodes.get(key).type, places = [];
@@ -67,6 +96,11 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
       const now = row.before, further = /^-> .*\]$/.test(now) ? chip(`${now} + 1 bytes`, `${now.slice(3)} + ${t('one_byte')}`) : '';
       html += `<div class="chips">${places.slice(0, 24).map(([v, text]) => chip(v, `→ ${text}`)).join('')}${further}</div><div class="chips">${chip('NULL', t('to_null'))}${chip('?', t('not_set'))}${chip('freed', t('to_freed'))}${chip('outside', t('outside_box'))}${chip('copy', t('to_copy'))}</div>`;
     } else html += `<form><input id="cell-value" aria-label="${esc(t('value_of', { name: row.label }))}" value="${esc(answers[key] === '?' ? '' : answers[key])}" ${row.kind === 'char' ? '' : 'inputmode="text"'} autocomplete="off"><button class="main">${t('set')}</button></form><div class="chips">${chip('?', t('not_set'))}</div>`;
+    popup(key, html);
+  }
+
+  function popup(key, html) {
+    const pop = root.querySelector('.pop'), cell = root.querySelector(`[data-key="${CSS.escape(key)}"] rect`);
     pop.innerHTML = `${html}<p class="bad" role="alert"></p><button type="button" class="plain" data-close>${t('close')}</button>`;
     pop.hidden = false; pop.dataset.key = key;
     const a = cell.getBoundingClientRect(), base = root.getBoundingClientRect();
@@ -89,6 +123,7 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
   on('click', e => {
     const b = e.target.closest('button');
     if (b?.dataset.set !== undefined) { set(root.querySelector('.pop').dataset.key, b.dataset.set); return; }
+    if (b?.dataset.remove !== undefined) { answers = removePlace(root.querySelector('.pop').dataset.key, answers); changed(null); return; }
     if (b?.dataset.close !== undefined) { close(); return; }
     switch (b?.dataset.do) {
       case 'check': runCheck(); break;
@@ -99,7 +134,7 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
       default: if (!e.target.closest('.pop, .editable .box[data-key]')) close();      // a click on a box has just opened it
     }
   });
-  on('submit', e => { e.preventDefault(); const pop = e.target.closest('.pop'), key = pop.dataset.key, row = rows.get(key); let v = pop.querySelector('input').value.trim(); if (row.kind === 'char' && [...v].length === 1) v = showChar(v.codePointAt(0)); const wrong = set(key, v); if (wrong) pop.querySelector('.bad').textContent = wrong; });
+  on('submit', e => { e.preventDefault(); const pop = e.target.closest('.pop'), key = pop.dataset.key, row = rowOf(key); let v = pop.querySelector('input').value.trim(); if (key.endsWith('+')) { const label = key.slice(5, -1); try { const place = newPlace(blocks.find(b => b.label === label), v, answers); answers = { ...answers, [place]: '' }; changed(place); open(place); } catch (x) { if (!x.code) throw x; pop.querySelector('.bad').textContent = t(`a_${x.code}`, { word: v }); } return; } if (row.kind === 'char' && [...v].length === 1) v = showChar(v.codePointAt(0)); const wrong = set(key, v); if (wrong) pop.querySelector('.bad').textContent = wrong; });
   on('keydown', e => {
     if (e.key === 'Escape') close();
     const cell = e.target.closest?.('.editable .box[data-key]');
@@ -109,11 +144,13 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
   let drag = null;
   on('pointerdown', e => {
     const cell = e.target.closest('.editable .box[data-key]');
-    if (!cell || !rows.has(cell.dataset.key) || e.button) return;
-    drag = { key: cell.dataset.key, pointer: rows.get(cell.dataset.key).kind === 'pointer', x: e.clientX, y: e.clientY, svg: cell.ownerSVGElement, moved: false };
+    if (!cell || !(rowOf(cell.dataset.key) || cell.dataset.key.endsWith('+')) || e.button) return;
+    drag = { key: cell.dataset.key, pointer: python ? !cell.dataset.key.endsWith('+') : rowOf(cell.dataset.key).kind === 'pointer', x: e.clientX, y: e.clientY, svg: cell.ownerSVGElement, moved: false };
     if (drag.pointer) { e.preventDefault(); cell.focus({ preventScroll: true }); }
   });
   const point = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(drag.svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  /** The Python object under the pen: its panel, or any box inside it. */
+  const objectAt = aim => aim?.dataset.object ?? (aim?.dataset.key && objectOf(aim.dataset.key));
   const under = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.editable .box');
   addEventListener('pointermove', e => {
     if (!drag || (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6)) return;
@@ -124,14 +161,16 @@ export function makeBoard(root, question, { onFirst, onDone, nextLabel, stopLabe
     if (!line) { line = document.createElementNS('http://www.w3.org/2000/svg', 'path'); line.setAttribute('class', 'arrow dragging'); line.setAttribute('marker-end', `url(#${drag.svg.querySelector('marker:last-of-type').id})`); drag.svg.append(line); }
     line.setAttribute('d', `M${from}L${to}`);
     drag.svg.querySelectorAll('.aim').forEach(x => x.classList.remove('aim'));
-    const aim = under(e); if (aim && (aim.dataset.key || aim.dataset.drop) && aim.dataset.key !== drag.key) aim.classList.add('aim');
+    const aim = under(e); if (python) { const o = objectAt(aim); if (o) drag.svg.querySelector(`[data-object="${CSS.escape(o)}"]`).classList.add('aim'); return; }
+    if (aim && (aim.dataset.key || aim.dataset.drop) && aim.dataset.key !== drag.key) aim.classList.add('aim');
   }, { signal: control.signal });
   addEventListener('pointerup', e => {
     if (!drag) return;
     const d = drag, aim = under(e); drag = null;
     if (!d.moved) { open(d.key); return; }
     if (!d.pointer) return;
-    const row = rows.get(d.key), key = aim?.dataset.key;
+    if (python) { const o = objectAt(aim); if (o && !(aim.dataset.key === d.key)) set(d.key, o.startsWith('new#') ? 'new' : `-> ${o}`); else render(); return; }
+    const row = rowOf(d.key), key = aim?.dataset.key;
     let name = null;
     if (key && key !== d.key) name = (question.after.nodes.has(key) ? question.after : question.before).fullName(key, row.place);
     else if (aim?.dataset.drop) { const y = aim.querySelector('rect').getBBox().y, blocks = [...d.svg.querySelectorAll('[data-drop]')].sort((a, b) => a.querySelector('rect').getBBox().y - b.querySelector('rect').getBBox().y); const untyped = question.result.steps[question.end].heap.filter(b => !b.freed && !b.elements.length); name = untyped[blocks.findIndex(b => b.querySelector('rect').getBBox().y === y)]?.label; }

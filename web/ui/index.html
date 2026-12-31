@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>PointerLens memory lab</title>
-<meta name="claude:search" content="An interactive C memory visualizer for students. You write or pick a C program, step through it, and draw what a line will do to memory before you see it; the page checks the drawing, names the wrong idea and shows which line you drew. It has practice tasks, a class heatmap for teachers, and English and Marathi text. Drawn like blue pen on squared paper. Also known as a pointer visualizer or C debugger for beginners.">
+<meta name="claude:search" content="An interactive C and Python memory visualizer for students. You write or pick a C or Python program, step through it, and draw what a line will do to memory before you see it; the page checks the drawing, names the wrong idea and shows which line you drew. It has practice tasks, a class heatmap for teachers, and English and Marathi text. Drawn like blue pen on squared paper. Also known as a pointer visualizer or C and Python debugger for beginners.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!--LINKS-->
 <style>/*STYLE*/</style>
@@ -19,7 +19,7 @@
   <div class="top"><h1 data-t="lab_title">Draw what this line does to memory</h1><p data-t="lab_intro">Write C on the left. Step through it, or stop at any line and draw what will happen before you see it.</p></div>
   <div class="bench">
     <div class="write">
-      <div class="row"><select id="sample" data-label="sample" aria-label="Example program"></select><button type="button" id="follow" hidden></button></div>
+      <div class="row"><div class="codes" role="group" data-label="code_language" aria-label="Programming language"><button type="button" data-code="c" aria-pressed="true">C</button><button type="button" data-code="python" aria-pressed="false">Python</button></div><select id="sample" data-label="sample" aria-label="Example program"></select><button type="button" id="follow" hidden></button></div>
       <p id="followed" class="quiet" aria-live="polite"></p>
       <div id="editor"></div>
       <label for="stdin" data-t="stdin">Input for scanf (one value per line)</label>
@@ -40,7 +40,7 @@
   </div>
 </section>
 <section id="practice" hidden>
-  <div class="top"><h1 data-t="practice_title"></h1><p data-t="practice_intro"></p></div>
+  <div class="top"><h1 data-t="practice_title"></h1><p data-t="practice_intro"></p><div class="codes" role="group" data-label="code_language" aria-label="Programming language"><button type="button" data-code="c" aria-pressed="true">C</button><button type="button" data-code="python" aria-pressed="false">Python</button></div></div>
   <div id="task"></div>
   <div class="split"><div><h2 data-t="progress"></h2><ul id="progress"></ul><button type="button" id="clear" class="plain" data-t="clear"></button></div>
   <div><h2 data-t="my_code"></h2><p data-t="my_code_help"></p><div class="row"><input id="my-code" class="code" readonly data-label="my_code"><button type="button" id="copy-code" data-t="copy"></button></div></div></div>
@@ -61,7 +61,7 @@
   <div class="split"><div><h2 data-t="checked"></h2><p data-t="checked_text"></p></div><p data-t="limits"></p></div>
 </section>
 </main>
-<footer data-t="footer">PointerLens, a course project on C memory.</footer>
+<footer data-t="footer">PointerLens, a course project on C and Python memory.</footer>
 <script>/*SCRIPT*/</script>
 </body>
 </html>

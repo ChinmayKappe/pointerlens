@@ -1,8 +1,8 @@
 // The lab: editor, stepping, memory picture, problems and the drawing board.
-import { trace } from '../engine/interp.js';
+import { trace } from '../core/run.js';
 import { makeQuestion } from '../core/compare.js';
 import { story } from '../core/story.js';
-import { t, problemText, warningText } from '../core/i18n.js';
+import { t, problemText, warningText, codeLanguage } from '../core/i18n.js';
 import { SAMPLES } from './samples.js';
 import { diagram, esc } from './diagram.js';
 import { colour, makeEditor } from './editor.js';
@@ -11,9 +11,15 @@ import { count, load, save } from './store.js';
 
 const $ = id => document.getElementById(id);
 
-export function makeLab({ post = null } = {}) {
-  const embedded = !!post, saved = load('lab', {});
-  let source = embedded ? '' : saved.source ?? SAMPLES[0].source, stdin = saved.stdin ?? '', sample = saved.sample ?? SAMPLES[0].id;
+/** Each programming language keeps its own program. */
+function restore() {
+  const key = codeLanguage(), all = load('lab', {}), first = SAMPLES.find(s => (s.language || 'c') === key), old = all[key] ?? (key === 'c' && all.source !== undefined ? all : {});
+  return { source: old.source ?? first.source, stdin: old.stdin ?? '', sample: old.sample ?? first.id };
+}
+
+export function makeLab({ post = null, setCode } = {}) {
+  const embedded = !!post;
+  let { source, stdin, sample } = embedded ? { source: '', stdin: '', sample: '' } : restore();
   let result = null, at = 0, board = null, addresses = false, timer = null, playing = null, file = null, told = null;
 
   const editor = embedded ? null : makeEditor($('editor'), { label: t('own'), onChange: v => { source = v; sample = ''; $('sample').value = ''; stopFollowing(); later(); }, onLine: line => { if (board || !result?.steps.length) return; const i = nearest(line); if (i >= 0) { at = i; show(false); } } });
@@ -22,12 +28,12 @@ export function makeLab({ post = null } = {}) {
 
   function run(keep = false) {
     const place = result?.steps[at], options = { stdin, stdinClosed: false };
-    result = trace(source, options);
+    result = trace(source, options, codeLanguage());
     result.options = options;
     stopDrawing(false); stopPlaying();
     if (!keep || !result.steps.length) at = 0;
     else { at = Math.min(at, result.steps.length - 1); if (place?.line && result.steps[at].line !== place.line) { const i = nearest(place.line); if (i >= 0) at = i; } }
-    if (!embedded) save('lab', { source, stdin, sample });
+    if (!embedded) { const all = load('lab', {}); delete all.source; delete all.stdin; delete all.sample; save('lab', { ...all, [codeLanguage()]: { source, stdin, sample } }); }
     show();
     post?.({ type: 'problems', warnings: result.warnings.map(w => ({ line: w.line, text: warningText(w) })), error: result.error || null, problems: result.problems.map(p => ({ line: p.line, text: problemText(p), story: story(result, p).filter(e => e.line).map(e => ({ line: e.line, text: t(`e_${e.role}`) })) })) });
   }
@@ -115,7 +121,8 @@ export function makeLab({ post = null } = {}) {
     $('follow').onclick = async () => {
       if (file) { stopFollowing(); return; }
       let handle;
-      try { [handle] = await window.showOpenFilePicker({ types: [{ description: 'C', accept: { 'text/x-c': ['.c', '.h', '.cpp'] } }] }); } catch { return; }
+      try { [handle] = await window.showOpenFilePicker({ types: [{ description: 'C, Python', accept: { 'text/x-c': ['.c', '.h', '.cpp'], 'text/x-python': ['.py'] } }] }); } catch { return; }
+      setCode(/\.py$/i.test(handle.name) ? 'python' : 'c');
       const read = async () => { const f = await handle.getFile(); if (f.lastModified === file.time) return; file.time = f.lastModified; source = await f.text(); sample = ''; $('sample').value = ''; editor.value = source; run(true); };
       file = { name: handle.name, time: 0, timer: setInterval(() => read().catch(stopFollowing), 700) };
       showFollow(); await read();
@@ -124,7 +131,7 @@ export function makeLab({ post = null } = {}) {
 
   function translate() {
     if (!embedded) {
-      $('sample').innerHTML = `<option value="">${t('own')}</option>${SAMPLES.map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join('')}`;
+      $('sample').innerHTML = `<option value="">${t('own')}</option>${SAMPLES.filter(s => (s.language || 'c') === codeLanguage()).map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join('')}`;
       $('sample').value = sample; editor.label(t('own')); showFollow();
     }
     if (result) { show(false); board?.redraw(); }
@@ -132,5 +139,10 @@ export function makeLab({ post = null } = {}) {
   let width = 0;
   new ResizeObserver(() => { const w = $('memory').clientWidth; if (w && w !== width) { width = w; if (!board && result) show(false); } }).observe($('memory'));
   translate(); run();
-  return { translate, open(code) { source = code; run(true); }, goLine(line) { if (!board && result?.steps.length) { const i = nearest(line); if (i >= 0 && result.steps[at].line !== line) { at = i; show(false); } } }, load(code) { source = code; sample = ''; $('sample').value = ''; editor.value = code; run(); } };
+  function codeChanged() {
+    if (embedded) return;
+    stopFollowing(); ({ source, stdin, sample } = restore());
+    editor.value = source; $('stdin').value = stdin; result = null; translate(); run();
+  }
+  return { translate, codeChanged, open(code) { source = code; run(true); }, goLine(line) { if (!board && result?.steps.length) { const i = nearest(line); if (i >= 0 && result.steps[at].line !== line) { at = i; show(false); } } }, load(code) { source = code; sample = ''; $('sample').value = ''; editor.value = code; run(); } };
 }
