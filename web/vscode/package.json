@@ -1,0 +1,25 @@
+{
+  "name": "pointerlens",
+  "displayName": "PointerLens: C memory visualizer",
+  "description": "Draws the memory of the C program you are editing, checks your own drawing of it, and explains memory mistakes. No compiler needed.",
+  "version": "0.1.0",
+  "publisher": "pointerlens-project",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Education", "Debuggers", "Visualization"],
+  "keywords": ["c", "pointers", "memory", "visualizer", "education"],
+  "icon": "media/icon.png",
+  "main": "./extension.js",
+  "browser": "./extension.js",
+  "extensionKind": ["ui", "workspace"],
+  "activationEvents": [],
+  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": true },
+  "contributes": {
+    "commands": [{ "command": "pointerlens.open", "title": "Draw memory", "category": "PointerLens", "icon": "$(type-hierarchy)" }],
+    "menus": { "editor/title": [{ "command": "pointerlens.open", "when": "resourceLangId == c || resourceLangId == cpp", "group": "navigation" }] },
+    "keybindings": [{ "command": "pointerlens.open", "key": "ctrl+alt+m", "mac": "cmd+alt+m", "when": "editorLangId == c || editorLangId == cpp" }],
+    "configuration": {
+      "title": "PointerLens",
+      "properties": { "pointerlens.language": { "type": "string", "enum": ["en", "mr"], "enumDescriptions": ["English", "मराठी"], "default": "en", "description": "Language of the explanations." } }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"name":"pointerlens-web","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js","build":"node build.mjs"},"devDependencies":{"@fontsource/kalam":"^6.0.0","@vscode/vsce":"^4.1.1","esbuild":"^0.28.2"}}

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PointerLens memory lab</title>
+<meta name="claude:search" content="An interactive C memory visualizer for students. You write or pick a C program, step through it, and draw what a line will do to memory before you see it; the page checks the drawing, names the wrong idea and shows which line you drew. It has practice tasks, a class heatmap for teachers, and English and Marathi text. Drawn like blue pen on squared paper. Also known as a pointer visualizer or C debugger for beginners.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--LINKS-->
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#lab"><svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true"><rect x="2" y="17" width="12" height="12" rx="1.5"/><rect x="20" y="5" width="12" height="12" rx="1.5"/><circle cx="8" cy="23" r="2.6"/><path d="M8 23C8 9 12 11 18 11M14.500 7.500L18.500 11L14.500 14.500"/></svg>PointerLens</a>
+  <nav><a href="#lab" data-t="tab_lab">Lab</a><a href="#practice" data-t="tab_practice">Practice</a><a href="#class" data-t="tab_class">For teachers</a><a href="#get" data-t="tab_get">Get the app</a></nav>
+  <select id="language" data-label="language" aria-label="Language"><option value="en">English</option><option value="mr">मराठी</option></select>
+</header>
+<main>
+<section id="lab">
+  <div class="top"><h1 data-t="lab_title">Draw what this line does to memory</h1><p data-t="lab_intro">Write C on the left. Step through it, or stop at any line and draw what will happen before you see it.</p></div>
+  <div class="bench">
+    <div class="write">
+      <div class="row"><select id="sample" data-label="sample" aria-label="Example program"></select><button type="button" id="follow" hidden></button></div>
+      <p id="followed" class="quiet" aria-live="polite"></p>
+      <div id="editor"></div>
+      <label for="stdin" data-t="stdin">Input for scanf (one value per line)</label>
+      <textarea id="stdin" class="code" rows="2" spellcheck="false" autocapitalize="off"></textarea>
+    </div>
+    <div class="see">
+      <p id="status" aria-live="polite"></p>
+      <div id="controls">
+        <div class="row"><button type="button" id="first" data-label="first" aria-label="First step">⇤</button><button type="button" id="prev" data-t="prev">Back</button><button type="button" id="next" data-t="next">Next</button><button type="button" id="last" data-label="last" aria-label="Last step">⇥</button><button type="button" id="play">Play</button><button type="button" id="draw" class="main" data-t="draw">Draw this line</button></div>
+        <div class="row slide"><input type="range" id="slider" min="0" aria-label="Step"><output id="count"></output><label class="tick"><input type="checkbox" id="addresses"><span data-t="addresses">Show addresses</span></label></div>
+      </div>
+      <div id="memory" class="paper"></div>
+      <div class="below"><div id="problems"></div><div id="printed"></div></div>
+    </div>
+  </div>
+  <div class="more"><h2 data-t="more_title">It does more than show memory</h2>
+    <div class="four"><div><h3 data-t="more_1"></h3><p data-t="more_1_text"></p></div><div><h3 data-t="more_2"></h3><p data-t="more_2_text"></p></div><div><h3 data-t="more_3"></h3><p data-t="more_3_text"></p></div><div><h3 data-t="more_4"></h3><p data-t="more_4_text"></p></div></div>
+  </div>
+</section>
+<section id="practice" hidden>
+  <div class="top"><h1 data-t="practice_title"></h1><p data-t="practice_intro"></p></div>
+  <div id="task"></div>
+  <div class="split"><div><h2 data-t="progress"></h2><ul id="progress"></ul><button type="button" id="clear" class="plain" data-t="clear"></button></div>
+  <div><h2 data-t="my_code"></h2><p data-t="my_code_help"></p><div class="row"><input id="my-code" class="code" readonly data-label="my_code"><button type="button" id="copy-code" data-t="copy"></button></div></div></div>
+</section>
+<section id="class" hidden>
+  <div class="top"><h1 data-t="class_title"></h1><p data-t="class_intro"></p></div>
+  <div class="split wide"><div><label for="codes" data-t="class_codes"></label><textarea id="codes" class="code" rows="8" spellcheck="false" wrap="off"></textarea><div class="row"><label class="button"><input type="file" id="class-file" accept=".txt,.csv" multiple><span data-t="class_file"></span></label><button type="button" id="class-sample" data-t="class_sample"></button><button type="button" id="class-clear" class="plain" data-t="class_clear"></button></div><p id="class-note" class="quiet" aria-live="polite"></p></div>
+  <div id="class-map"></div></div>
+</section>
+<section id="get" hidden>
+  <div class="top"><h1 data-t="get_title"></h1><p data-t="get_intro"></p></div>
+  <div class="ways">
+    <div><h2 data-t="get_web"></h2><p data-t="get_web_text"></p><a class="button main" href="#lab" data-t="get_web_go"></a> <button type="button" id="install" data-t="get_install" hidden></button></div>
+    <div><h2 data-t="get_file"></h2><p data-t="get_file_text"></p><button type="button" id="get-file" class="main" data-t="get_file_go"></button><p id="get-file-where" class="quiet" data-t="in_folder" hidden></p></div>
+    <div><h2 data-t="get_ext"></h2><p data-t="get_ext_text"></p><p data-t="get_ext_how"></p><a id="get-ext" class="button main" href="pointerlens-vscode.vsix" download data-t="get_ext_go"></a><p id="get-ext-where" class="quiet" data-t="in_folder" hidden></p></div>
+    <div><h2 data-t="get_any"></h2><p data-t="get_any_text"></p></div>
+  </div>
+  <div class="split"><div><h2 data-t="checked"></h2><p data-t="checked_text"></p></div><p data-t="limits"></p></div>
+</section>
+</main>
+<footer data-t="footer">PointerLens, a course project on C memory.</footer>
+<script>/*SCRIPT*/</script>
+</body>
+</html>
