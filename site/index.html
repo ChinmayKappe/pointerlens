@@ -808,7 +808,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     float: { k: "float", name: "float", size: 4, align: 4 },
     double: { k: "float", name: "double", size: 8, align: 8 }
   };
-  var pointerTo = (to) => ({ k: "ptr", to, size: 8, align: 8, unsigned: true });
+  var pointerTo = (to, constTo = false) => ({ k: "ptr", to, constTo, size: 8, align: 8, unsigned: true });
   var arrayOf = (of, len) => ({ k: "array", of, len, size: len == null ? 0 : of.size * len, align: of.align });
   var funcOf = (ret, params, variadic) => ({ k: "func", ret, params, variadic, size: 1, align: 1 });
   var isInt = (t2) => t2.k === "int" || t2.k === "char" || t2.k === "bool";
@@ -1145,6 +1145,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           pos++;
         } else if (t2.t === "id" && !type2 && !words5.length && lookup(t2.v)?.typedef) {
           type2 = lookup(t2.v).typedef;
+          if (lookup(t2.v).isConst) flags.const = true;
           pos++;
         } else break;
       }
@@ -1166,13 +1167,13 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (type2.fields) fail2(`${k} ${name} is defined twice`);
         const fields = [];
         while (!accept2("}")) {
-          const { type: base } = specifiers();
+          const { type: base, flags } = specifiers();
           do {
-            const d = declarator(base);
+            const d = declarator(base, flags.const);
             if (is(":")) fail2("bit-fields are not supported here");
             if (d.type.k !== "ptr" && !d.type.size) fail2(`the member ${d.name} needs a complete type`, d.line);
             if (fields.some((f) => f.name === d.name)) fail2(`the member ${d.name} appears twice`, d.line);
-            fields.push({ name: d.name, type: d.type });
+            fields.push({ name: d.name, type: d.type, isConst: d.isConst });
           } while (accept2(","));
           expect(";");
         }
@@ -1194,11 +1195,12 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       }
       return T.int;
     }
-    function declarator(base, abstract = false) {
+    function declarator(base, isConst = false, abstract = false) {
       let type2 = base;
       while (accept2("*")) {
-        type2 = pointerTo(type2);
-        while (accept2("const") || accept2("volatile")) ;
+        type2 = pointerTo(type2, !!isConst);
+        isConst = false;
+        while (is("const") || is("volatile")) if (tokens[pos++].v === "const") isConst = true;
       }
       let name = null, line3 = peek().line, inner = null, start = peek().start;
       if (is("(") && (is("*", 1) || is("(", 1) && !abstract)) {
@@ -1217,15 +1219,16 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         pos++;
       } else if (!abstract) fail2(`expected a name but found ${show2(peek())}`);
       type2 = suffix(type2);
+      if (type2.k === "func") isConst = false;
       if (inner !== null) {
         const after = pos;
         pos = inner;
-        const d = declarator(type2, abstract);
+        const d = declarator(type2, isConst, abstract);
         expect(")");
         pos = after;
         return d;
       }
-      return { name, type: type2, line: line3, start };
+      return { name, type: type2, isConst: !!isConst, line: line3, start };
     }
     function suffix(type2) {
       if (accept2("[")) {
@@ -1252,8 +1255,11 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
             variadic = true;
             break;
           }
-          const d = declarator(specifiers().type, true);
-          if (d.type.k === "array") d.type = pointerTo(d.type.of);
+          const { type: base, flags } = specifiers(), d = declarator(base, flags.const, true);
+          if (d.type.k === "array") {
+            d.type = pointerTo(d.type.of, d.isConst);
+            d.isConst = false;
+          }
           if (d.type.k === "func") d.type = pointerTo(d.type);
           params.push(d);
           if (!accept2(",")) break;
@@ -1264,7 +1270,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       return type2;
     }
     const typeInBrackets = () => {
-      const d = declarator(specifiers().type, true);
+      const { type: type2, flags } = specifiers(), d = declarator(type2, flags.const, true);
       expect(")");
       return d.type;
     };
@@ -1422,10 +1428,10 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       const from = peek(), { type: base, flags } = specifiers(), found3 = [];
       if (accept2(";")) return node(from, "decl", { vars: [], silent: true });
       do {
-        const d = declarator(base);
+        const d = declarator(base, flags.const);
         if (flags.typedef) {
           if (isRecord(d.type) && !d.type.tag) d.type.alias = d.name;
-          scopes.at(-1).names.set(d.name, { typedef: d.type });
+          scopes.at(-1).names.set(d.name, { typedef: d.type, isConst: d.isConst });
           continue;
         }
         if (d.type.k === "func") {
@@ -1444,7 +1450,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           d.type = arrayOf(d.type.of, n);
         }
         if (!d.type.size && !d.type.dynamic && isRecord(d.type)) fail2(`${d.type.k} ${d.type.tag || ""} is not defined yet`, d.line);
-        found3.push({ ...d, init, static: !!flags.static, isConst: !!flags.const && d.type.k !== "ptr", extern: !!flags.extern });
+        found3.push({ ...d, init, static: !!flags.static, extern: !!flags.extern });
       } while (accept2(","));
       expect(";");
       return node(from, "decl", { vars: found3, silent: !!flags.typedef || found3.every((v) => v.prototype) });
@@ -2553,7 +2559,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       f.item = item;
       this.current = f;
       const scope = /* @__PURE__ */ new Map(), params = item.type.params.map((p) => {
-        const v = { type: p.type };
+        const v = { type: p.type, isConst: p.isConst };
         scope.set(p.name, v);
         return { ...p, v };
       });
@@ -2768,7 +2774,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (d.static) {
           const o = this.global(d, d.name);
           o.hidden = true;
-          this.names.at(-1).set(d.name, { object: o, type: d.type });
+          this.names.at(-1).set(d.name, { object: o, type: d.type, isConst: d.isConst });
           if (d.init) this.starters.push(this.initialise(d.type, () => ({ v: BigInt(o.start), u: false, p: o }), d.init, { name: d.name }));
           parts.push(() => {
             rt2.frames.at(-1).scopes.at(-1).push(o);
@@ -2890,7 +2896,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     }
     decay(e, n) {
       if (e.type.k === "array") {
-        const type2 = pointerTo(e.type.of);
+        const type2 = pointerTo(e.type.of, e.isConst);
         return { type: type2, ev: () => {
           const a = e.addr();
           return a;
@@ -3138,7 +3144,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (n.a.k === "unary" && n.a.op === "*") return this.value(n.a.a);
         const a2 = this.expression(n.a);
         if (!a2.addr) throw new CError(`& needs a variable, but '${this.text(n.a)}' is not one`, n.line);
-        return { type: pointerTo(a2.type), ev: () => {
+        return { type: pointerTo(a2.type, a2.isConst), ev: () => {
           const { outside, ...rest } = a2.addr();
           return rest;
         }, addressOf: true };
@@ -3148,7 +3154,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (a2.type.k !== "ptr") throw new CError(`* needs a pointer, but '${this.text(n.a)}' is ${typeName(a2.type)}`, n.line);
         if (a2.type.to.k === "func") return { type: a2.type.to, addr: a2.ev, ev: a2.ev };
         if (a2.type.to.k === "void") throw new CError("a void * has no type to read; cast it first", n.line);
-        return this.place(a2.type.to, a2.ev, this.through(n.a, a2, this.text(n)));
+        return this.place(a2.type.to, a2.ev, this.through(n.a, a2, this.text(n)), { isConst: a2.type.constTo });
       }
       if (op === "!") {
         const c = this.condition(n.a);
@@ -3185,7 +3191,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (p.outside) out.outside = p.outside;
         else if (len !== null && (k.v < 0n || k.v >= BigInt(len))) out.outside = { name, index: Number(k.v), length: len, indexName, object: name };
         return out;
-      }, this.through(n.a, a, this.text(n)));
+      }, this.through(n.a, a, this.text(n)), { isConst: a.type.constTo });
     }
     member(n) {
       const rt2 = this, a = n.arrow ? this.value(n.a) : this.expression(n.a), type2 = n.arrow ? a.type.to : a.type, name = this.text(n.a);
@@ -3204,7 +3210,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         const p = base();
         if (n.arrow) rt2.access(p, type2.size, false, via);
         return { ...p, v: p.v + offset };
-      }, via, { isConst: a.isConst });
+      }, via, { isConst: f.isConst || (n.arrow ? a.type.constTo : a.isConst) });
     }
     callExpression(n) {
       const rt2 = this;
@@ -7354,9 +7360,10 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
   function variables(piece) {
     const m = /^\s*(?:const\s+|static\s+)*((?:unsigned\s+|signed\s+|long\s+)*(?:int|char|float|double|long|short|unsigned|bool)|struct\s+\w+)\b([\s\S]+)$/.exec(piece);
     if (!m || /^\s*\*?\s*\w+\s*\(/.test(m[2])) return [];
+    const fixed2 = /^\s*(static\s+)?const\b/.test(piece);
     return commas2(m[2]).flatMap((d) => {
       const n = /^\s*(\**)\s*(\w+)\s*(?:\[\s*(\w*)\s*\])?\s*(?:=\s*([\s\S]*))?$/.exec(d);
-      return n ? [{ name: n[2], base: m[1].replace(/\s+/g, " ").trim(), stars: n[1].length, size: n[3] === void 0 ? null : n[3] || String(commas2((n[4] || "").replace(/^\s*[[{]|[\]}]\s*$/g, "")).filter((x) => x.trim()).length || ""), value: n[4]?.trim() }] : [];
+      return n ? [{ name: n[2], base: m[1].replace(/\s+/g, " ").trim(), stars: n[1].length, size: n[3] === void 0 ? null : n[3] || String(commas2((n[4] || "").replace(/^\s*[[{]|[\]}]\s*$/g, "")).filter((x) => x.trim()).length || ""), value: n[4]?.trim(), fixed: fixed2 }] : [];
     });
   }
   function linesC(info, before, source) {
@@ -7388,10 +7395,10 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     }
     for (const p of pointers.slice(0, 3)) {
       if (freed(p.name)) continue;
-      const same2 = numbers2.find((n) => n.base === p.base);
+      const same2 = numbers2.find((n) => n.base === p.base && (p.fixed || !n.fixed));
       if (p.value === void 0 && same2 && !heap(p.name) && !p.input) add(`${p.name} = &${same2.name};`, "move_pointer", p.name);
       else if (FORMAT[p.base] && p.base !== "char") {
-        add(`*${p.name} = 10;`, "write_through", p.name);
+        if (!p.fixed) add(`*${p.name} = 10;`, "write_through", p.name);
         add(`printf("${FORMAT[p.base]}\\n", *${p.name});`, "print");
       }
       if (heap(p.name)) add(`free(${p.name});`, "free");
@@ -7404,7 +7411,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     const x = numbers2.find((n) => n.base === "int");
     for (const f of info.functions) if (f.name !== "main" && f.name !== info.current && !before.slice(before.lastIndexOf("\n}")).includes(`${f.name}(`)) {
       const used = /* @__PURE__ */ new Map(), values2 = f.inputs.map((v) => {
-        const fits = names2.filter((n2) => n2.base === v.base && (n2.stars === v.stars || n2.stars === 0 && v.stars === 1)), k = `${v.base}${v.stars}`, at = used.get(k) || 0;
+        const fits = names2.filter((n2) => n2.base === v.base && (n2.stars === v.stars || n2.stars === 0 && v.stars === 1 && (v.fixed || !n2.fixed))), k = `${v.base}${v.stars}`, at = used.get(k) || 0;
         used.set(k, at + 1);
         const n = fits[fits.length - 1 - at] || fits[0];
         return !n ? null : n.stars < v.stars && n.size === null ? `&${n.name}` : n.size !== null && !v.stars && v.size === null ? null : n.name;
@@ -7412,14 +7419,14 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       if (!values2.includes(null)) add(`${f.name}(${values2.join(", ")});`, "call");
     }
     if (x) {
-      add(`int *${fresh("p", "q", "r")} = &${x.name};`, "make_pointer", x.name);
+      add(`${x.fixed ? "const " : ""}int *${fresh("p", "q", "r")} = &${x.name};`, "make_pointer", x.name);
       add(body(`if (${x.name} > 0)`), "test");
       add(`if (${x.name} > 0) {
     $0
 } else {
     
 }`, "test_else");
-      add(body(`while (${x.name} > 0)`, `${x.name}--;$0`), "loop_while");
+      if (!x.fixed) add(body(`while (${x.name} > 0)`, `${x.name}--;$0`), "loop_while");
     }
     add(body(`for (int ${i} = 0; ${i} < 5; ${i}++)`), "loop_n");
     add(`int ${fresh("a", "b", "c", "n")} = 5;`, "make_int");

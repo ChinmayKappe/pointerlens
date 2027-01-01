@@ -15,7 +15,8 @@ export const T = {
   double: { k: 'float', name: 'double', size: 8, align: 8 },
 };
 
-export const pointerTo = to => ({ k: 'ptr', to, size: 8, align: 8, unsigned: true });
+/** constTo: the value it points to may not be changed through this pointer. */
+export const pointerTo = (to, constTo = false) => ({ k: 'ptr', to, constTo, size: 8, align: 8, unsigned: true });
 export const arrayOf = (of, len) => ({ k: 'array', of, len, size: len == null ? 0 : of.size * len, align: of.align });
 export const funcOf = (ret, params, variadic) => ({ k: 'func', ret, params, variadic, size: 1, align: 1 });
 

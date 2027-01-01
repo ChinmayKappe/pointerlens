@@ -44,7 +44,7 @@ export function parse(src) {
       else if (t.t === 'kw' && (t.v === 'struct' || t.v === 'union')) type = record();
       else if (t.t === 'kw' && t.v === 'enum') type = enumeration();
       else if (t.t === 'kw' && TYPE_WORDS.has(t.v)) { words.push(t.v); pos++; }
-      else if (t.t === 'id' && !type && !words.length && lookup(t.v)?.typedef) { type = lookup(t.v).typedef; pos++; }
+      else if (t.t === 'id' && !type && !words.length && lookup(t.v)?.typedef) { type = lookup(t.v).typedef; if (lookup(t.v).isConst) flags.const = true; pos++; }
       else break;
     }
     if (!type) {
@@ -66,13 +66,13 @@ export function parse(src) {
       if (type.fields) fail(`${k} ${name} is defined twice`);
       const fields = [];
       while (!accept('}')) {
-        const { type: base } = specifiers();
+        const { type: base, flags } = specifiers();
         do {
-          const d = declarator(base);
+          const d = declarator(base, flags.const);
           if (is(':')) fail('bit-fields are not supported here');
           if (d.type.k !== 'ptr' && !d.type.size) fail(`the member ${d.name} needs a complete type`, d.line);
           if (fields.some(f => f.name === d.name)) fail(`the member ${d.name} appears twice`, d.line);
-          fields.push({ name: d.name, type: d.type });
+          fields.push({ name: d.name, type: d.type, isConst: d.isConst });
         } while (accept(','));
         expect(';');
       }
@@ -96,10 +96,14 @@ export function parse(src) {
     return T.int;
   }
 
-  /** Reads names such as *p, a[3], (*f)(int). Returns { name, type, line }. */
-  function declarator(base, abstract = false) {
+  /** Reads names such as *p, a[3], (*f)(int). Returns { name, type, isConst, line }. */
+  function declarator(base, isConst = false, abstract = false) {
     let type = base;
-    while (accept('*')) { type = pointerTo(type); while (accept('const') || accept('volatile')); }
+    while (accept('*')) {
+      type = pointerTo(type, !!isConst);
+      isConst = false;                          // const before the * is about the value, after it about the pointer
+      while (is('const') || is('volatile')) if (tokens[pos++].v === 'const') isConst = true;
+    }
     let name = null, line = peek().line, inner = null, start = peek().start;
     if (is('(') && (is('*', 1) || (is('(', 1) && !abstract))) {
       pos++; inner = pos;                       // read the inside again, once the outside is known
@@ -108,15 +112,16 @@ export function parse(src) {
     } else if (peek().t === 'id') { name = peek().v; start = peek().start; pos++; }
     else if (!abstract) fail(`expected a name but found ${show(peek())}`);
     type = suffix(type);
+    if (type.k === 'func') isConst = false;
     if (inner !== null) {
       const after = pos;
       pos = inner;
-      const d = declarator(type, abstract);
+      const d = declarator(type, isConst, abstract);
       expect(')');
       pos = after;
       return d;
     }
-    return { name, type, line, start };
+    return { name, type, isConst: !!isConst, line, start };
   }
 
   function suffix(type) {
@@ -139,8 +144,8 @@ export function parse(src) {
       if (is('void') && is(')', 1)) pos++;
       while (!is(')')) {
         if (accept('...')) { variadic = true; break; }
-        const d = declarator(specifiers().type, true);
-        if (d.type.k === 'array') d.type = pointerTo(d.type.of);
+        const { type: base, flags } = specifiers(), d = declarator(base, flags.const, true);
+        if (d.type.k === 'array') { d.type = pointerTo(d.type.of, d.isConst); d.isConst = false; }
         if (d.type.k === 'func') d.type = pointerTo(d.type);
         params.push(d);
         if (!accept(',')) break;
@@ -151,7 +156,7 @@ export function parse(src) {
     return type;
   }
 
-  const typeInBrackets = () => { const d = declarator(specifiers().type, true); expect(')'); return d.type; };
+  const typeInBrackets = () => { const { type, flags } = specifiers(), d = declarator(type, flags.const, true); expect(')'); return d.type; };
 
   // ----- constants -----
 
@@ -285,10 +290,10 @@ export function parse(src) {
     const from = peek(), { type: base, flags } = specifiers(), found = [];
     if (accept(';')) return node(from, 'decl', { vars: [], silent: true });
     do {
-      const d = declarator(base);
+      const d = declarator(base, flags.const);
       if (flags.typedef) {
         if (isRecord(d.type) && !d.type.tag) d.type.alias = d.name;
-        scopes.at(-1).names.set(d.name, { typedef: d.type });
+        scopes.at(-1).names.set(d.name, { typedef: d.type, isConst: d.isConst });
         continue;
       }
       if (d.type.k === 'func') {
@@ -307,7 +312,7 @@ export function parse(src) {
         d.type = arrayOf(d.type.of, n);
       }
       if (!d.type.size && !d.type.dynamic && isRecord(d.type)) fail(`${d.type.k} ${d.type.tag || ''} is not defined yet`, d.line);
-      found.push({ ...d, init, static: !!flags.static, isConst: !!flags.const && d.type.k !== 'ptr', extern: !!flags.extern });
+      found.push({ ...d, init, static: !!flags.static, extern: !!flags.extern });
     } while (accept(','));
     expect(';');
     return node(from, 'decl', { vars: found, silent: !!flags.typedef || found.every(v => v.prototype) });

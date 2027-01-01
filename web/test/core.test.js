@@ -108,6 +108,13 @@ test('stories lead back to the cause', () => {
   assert.deepEqual(tell(run('int m[3];\nint *p = m;\np = p + 3;\n*p = 4;')), ['made 4', 'moved 6', 'outside 7']);
 });
 
+test('const protects variables, pointers and what they point to', () => {
+  const error = code => run(code).error?.message ?? null;
+  for (const [code, name] of [['const int x = 1;\nx = 2;', 'x'], ['int a = 1;\nconst int *p = &a;\n*p = 5;', '*p'], ['int a = 1;\nint *const p = &a;\np = 0;', 'p'],
+    ['const int m[2] = {1, 2};\nm[0] = 5;', 'm[0]'], ['int m[2] = {1, 2};\nconst int *p = m;\np[1]++;', 'p[1]'], ['struct S { int x; } s;\nconst struct S *p = &s;\np->x = 1;', 'p->x']]) assert.equal(error(code), `'${name}' is const, so it cannot change`, code);
+  for (const code of ['int a = 1, b = 2;\nconst int *p = &a;\np = &b;', 'int a = 1;\nint *const p = &a;\n*p = 5;', 'const int m[2] = {1, 2};\nint x = m[1];\nx = 3;', 'int a = 1;\nconst int *p = &a;\n*(int *)p = 5;']) assert.equal(error(code), null, code);
+});
+
 test('programs that do not end, and bad code', () => {
   assert.equal(run('while (1);').status, 'time_limit');
   assert.equal(run('int i = 0;\nwhile (1) {\ni++;\n}').status, 'step_limit');

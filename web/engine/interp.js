@@ -276,7 +276,7 @@ export class Runtime {
     f.run = () => { throw new Error('not ready'); };
     f.item = item;
     this.current = f;
-    const scope = new Map(), params = item.type.params.map(p => { const v = { type: p.type }; scope.set(p.name, v); return { ...p, v }; });
+    const scope = new Map(), params = item.type.params.map(p => { const v = { type: p.type, isConst: p.isConst }; scope.set(p.name, v); return { ...p, v }; });
     this.names.push(scope);
     const body = this.list(item.body);
     this.names.pop();
@@ -431,7 +431,7 @@ export class Runtime {
       if (d.static) {
         const o = this.global(d, d.name);
         o.hidden = true;
-        this.names.at(-1).set(d.name, { object: o, type: d.type });
+        this.names.at(-1).set(d.name, { object: o, type: d.type, isConst: d.isConst });
         if (d.init) this.starters.push(this.initialise(d.type, () => ({ v: BigInt(o.start), u: false, p: o }), d.init, { name: d.name }));
         parts.push(() => { rt.frames.at(-1).scopes.at(-1).push(o); return o; });
         continue;
@@ -522,7 +522,7 @@ export class Runtime {
 
   decay(e, n) {
     if (e.type.k === 'array') {
-      const type = pointerTo(e.type.of);
+      const type = pointerTo(e.type.of, e.isConst);
       return { type, ev: () => { const a = e.addr(); return a; }, array: e };
     }
     if (e.type.k === 'func') return { type: pointerTo(e.type), ev: e.addr };
@@ -730,14 +730,14 @@ export class Runtime {
       if (n.a.k === 'unary' && n.a.op === '*') return this.value(n.a.a);
       const a = this.expression(n.a);
       if (!a.addr) throw new CError(`& needs a variable, but '${this.text(n.a)}' is not one`, n.line);
-      return { type: pointerTo(a.type), ev: () => { const { outside, ...rest } = a.addr(); return rest; }, addressOf: true };
+      return { type: pointerTo(a.type, a.isConst), ev: () => { const { outside, ...rest } = a.addr(); return rest; }, addressOf: true };
     }
     if (op === '*') {
       const a = this.value(n.a);
       if (a.type.k !== 'ptr') throw new CError(`* needs a pointer, but '${this.text(n.a)}' is ${typeName(a.type)}`, n.line);
       if (a.type.to.k === 'func') return { type: a.type.to, addr: a.ev, ev: a.ev };
       if (a.type.to.k === 'void') throw new CError('a void * has no type to read; cast it first', n.line);
-      return this.place(a.type.to, a.ev, this.through(n.a, a, this.text(n)));
+      return this.place(a.type.to, a.ev, this.through(n.a, a, this.text(n)), { isConst: a.type.constTo });
     }
     if (op === '!') { const c = this.condition(n.a); return { type: T.int, ev: () => (c() ? ZERO : ONE) }; }
     const a = this.value(n.a), name = this.text(n.a);
@@ -769,7 +769,7 @@ export class Runtime {
       if (p.outside) out.outside = p.outside;
       else if (len !== null && (k.v < 0n || k.v >= BigInt(len))) out.outside = { name, index: Number(k.v), length: len, indexName, object: name };
       return out;
-    }, this.through(n.a, a, this.text(n)));
+    }, this.through(n.a, a, this.text(n)), { isConst: a.type.constTo });
   }
 
   member(n) {
@@ -786,7 +786,7 @@ export class Runtime {
       const p = base();
       if (n.arrow) rt.access(p, type.size, false, via);
       return { ...p, v: p.v + offset };
-    }, via, { isConst: a.isConst });
+    }, via, { isConst: f.isConst || (n.arrow ? a.type.constTo : a.isConst) });
   }
 
   callExpression(n) {

@@ -71,3 +71,10 @@ test('every note is a whole sentence', () => {
   }
   setLanguage('en');
 });
+
+test('it never offers a line that changes a const', () => {
+  for (const line of ['const int *p = &a;', 'int *const p = &a;', 'const int k = 2;', 'const int m[3] = {1, 2, 3};']) {
+    const head = `#include <stdio.h>\n#include <stdlib.h>\nint main(void)\n{\n    int a = 1;\n    ${line}\n    `, tail = '\n    return 0;\n}\n';
+    for (const item of guide(head + tail, head.length).items) assert.doesNotMatch(trace(head + item.code.replace('$0', '') + tail).error?.message ?? '', /const/, `${line} ${item.code}`);
+  }
+});

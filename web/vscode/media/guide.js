@@ -864,9 +864,10 @@ var counter = (s) => {
 function variables(piece) {
   const m = /^\s*(?:const\s+|static\s+)*((?:unsigned\s+|signed\s+|long\s+)*(?:int|char|float|double|long|short|unsigned|bool)|struct\s+\w+)\b([\s\S]+)$/.exec(piece);
   if (!m || /^\s*\*?\s*\w+\s*\(/.test(m[2])) return [];
+  const fixed = /^\s*(static\s+)?const\b/.test(piece);
   return commas(m[2]).flatMap((d) => {
     const n = /^\s*(\**)\s*(\w+)\s*(?:\[\s*(\w*)\s*\])?\s*(?:=\s*([\s\S]*))?$/.exec(d);
-    return n ? [{ name: n[2], base: m[1].replace(/\s+/g, " ").trim(), stars: n[1].length, size: n[3] === void 0 ? null : n[3] || String(commas((n[4] || "").replace(/^\s*[[{]|[\]}]\s*$/g, "")).filter((x) => x.trim()).length || ""), value: n[4]?.trim() }] : [];
+    return n ? [{ name: n[2], base: m[1].replace(/\s+/g, " ").trim(), stars: n[1].length, size: n[3] === void 0 ? null : n[3] || String(commas((n[4] || "").replace(/^\s*[[{]|[\]}]\s*$/g, "")).filter((x) => x.trim()).length || ""), value: n[4]?.trim(), fixed }] : [];
   });
 }
 function linesC(info, before, source) {
@@ -898,10 +899,10 @@ function linesC(info, before, source) {
   }
   for (const p of pointers.slice(0, 3)) {
     if (freed(p.name)) continue;
-    const same = numbers.find((n) => n.base === p.base);
+    const same = numbers.find((n) => n.base === p.base && (p.fixed || !n.fixed));
     if (p.value === void 0 && same && !heap(p.name) && !p.input) add(`${p.name} = &${same.name};`, "move_pointer", p.name);
     else if (FORMAT[p.base] && p.base !== "char") {
-      add(`*${p.name} = 10;`, "write_through", p.name);
+      if (!p.fixed) add(`*${p.name} = 10;`, "write_through", p.name);
       add(`printf("${FORMAT[p.base]}\\n", *${p.name});`, "print");
     }
     if (heap(p.name)) add(`free(${p.name});`, "free");
@@ -914,7 +915,7 @@ function linesC(info, before, source) {
   const x = numbers.find((n) => n.base === "int");
   for (const f of info.functions) if (f.name !== "main" && f.name !== info.current && !before.slice(before.lastIndexOf("\n}")).includes(`${f.name}(`)) {
     const used = /* @__PURE__ */ new Map(), values = f.inputs.map((v) => {
-      const fits = names.filter((n2) => n2.base === v.base && (n2.stars === v.stars || n2.stars === 0 && v.stars === 1)), k = `${v.base}${v.stars}`, at = used.get(k) || 0;
+      const fits = names.filter((n2) => n2.base === v.base && (n2.stars === v.stars || n2.stars === 0 && v.stars === 1 && (v.fixed || !n2.fixed))), k = `${v.base}${v.stars}`, at = used.get(k) || 0;
       used.set(k, at + 1);
       const n = fits[fits.length - 1 - at] || fits[0];
       return !n ? null : n.stars < v.stars && n.size === null ? `&${n.name}` : n.size !== null && !v.stars && v.size === null ? null : n.name;
@@ -922,14 +923,14 @@ function linesC(info, before, source) {
     if (!values.includes(null)) add(`${f.name}(${values.join(", ")});`, "call");
   }
   if (x) {
-    add(`int *${fresh("p", "q", "r")} = &${x.name};`, "make_pointer", x.name);
+    add(`${x.fixed ? "const " : ""}int *${fresh("p", "q", "r")} = &${x.name};`, "make_pointer", x.name);
     add(body(`if (${x.name} > 0)`), "test");
     add(`if (${x.name} > 0) {
     $0
 } else {
     
 }`, "test_else");
-    add(body(`while (${x.name} > 0)`, `${x.name}--;$0`), "loop_while");
+    if (!x.fixed) add(body(`while (${x.name} > 0)`, `${x.name}--;$0`), "loop_while");
   }
   add(body(`for (int ${i} = 0; ${i} < 5; ${i}++)`), "loop_n");
   add(`int ${fresh("a", "b", "c", "n")} = 5;`, "make_int");
