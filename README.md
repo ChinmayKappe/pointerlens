@@ -12,6 +12,10 @@ no installed Python and no server. A button switches between the two languages.
 | A website to put online | the `site/` folder, on any static host over HTTPS. It can then be installed as an app |
 | Any other editor | the offline file in Chrome or Edge, then **Follow a file** |
 
+All the code is also in one PDF with page numbers: [site/code.pdf](site/code.pdf), or
+https://pointerlens.vercel.app/code.pdf. After a change, make it again with
+`python3 web/code_pdf.py`.
+
 What it does:
 
 - **Draw your memory**: the student draws what a line will do, by dragging arrows. Fifteen wrong ideas are recognised: seven for C, eight for Python.
