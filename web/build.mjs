@@ -17,9 +17,9 @@ fs.writeFileSync(at('ui/samples.js'), `// Made by build.mjs from ../programs. Do
 
 const bundle = async (entry, extra) => (await build({ entryPoints: [at(entry).pathname], bundle: true, write: false, charset: 'utf8', target: 'es2022', legalComments: 'none', ...extra })).outputFiles[0].text;
 const app = (await bundle('ui/main.js', { format: 'iife' })).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
-const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&family=Mukta:wght@400;600;700&display=swap" media="print" onload="this.media=\'all\'">';
-// The handwriting font (Kalam, SIL Open Font License) is inside the page, so it also works offline.
-const font = (set, range) => `@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(at(`node_modules/@fontsource/kalam/files/kalam-${set}-700-normal.woff2`)).toString('base64')}) format("woff2");unicode-range:${range}}`;
+const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" media="print" onload="this.media=\'all\'">';
+// The font (Mukta, SIL Open Font License) is inside the page, so it also works offline.
+const font = (set, range) => [400, 600, 700].map(weight => `@font-face{font-family:Mukta;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(at(`node_modules/@fontsource/mukta/files/mukta-${set}-${weight}-normal.woff2`)).toString('base64')}) format("woff2");unicode-range:${range}}`).join('');
 const css = read('ui/style.css').replace('/*FONTS*/', () => font('latin', 'U+0000-00FF,U+2000-206F') + font('devanagari', 'U+0900-097F,U+200C-200D,U+25CC'));
 const page = links => read('ui/index.html').replace('<!--LINKS-->', () => links).replace('/*STYLE*/', () => css).replace('/*SCRIPT*/', () => `window.PAGE = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML; {${app}}`);
 

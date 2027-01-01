@@ -93,7 +93,7 @@ Python that order changes from run to run.
 C limits: it runs one file of beginner C. Files, `goto`, bit-fields and threads are
 not supported. Memory addresses are realistic but not the same as on a real
 computer. Feedback comes from fixed rules; the AI tutor is not built yet.
-The heading font is Kalam (SIL Open Font License).
+The font is Mukta (SIL Open Font License).
 
 
 ## The desktop version (C only)

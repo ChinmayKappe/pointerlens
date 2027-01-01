@@ -3,7 +3,7 @@
 //
 // A name or a place in an object holds one value, written as a short string:
 //   "=5"      a simple value, as Python prints it
-//   "@#list#1"  an arrow to an object that was already there
+//   "@list#1" an arrow to an object that was already there
 //   "new"     an arrow to an object that this line makes
 import { trace } from '../python/interp.js';
 import { parseExpression } from '../python/parser.js';
@@ -98,7 +98,7 @@ export function checkPython(question, answers) {
 // As in the C rules: each works out the picture that the wrong idea would give,
 // and matches only if the student drew exactly that.
 
-const NAME = '[\\p{L}_][\\p{L}\\p{N}_]*', re = s => new RegExp(s.replace(/NAME/g, NAME), 'u');
+const NAME = '[\\p{L}_][\\p{L}\\p{N}_]*', re = s => new RegExp(s.replace(/NAME/g, NAME).replace(/ /g, '\\s*'), 'u');   // spaces are optional: b=a
 const found = (id, v) => ({ id, values: v });
 const here = (q, name) => [`${q.depth}|${name}`, `0|${name}`].find(k => q.after.has(k) || q.before.has(k)) ?? null;
 const isOld = v => v?.[0] === '@';

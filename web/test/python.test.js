@@ -39,6 +39,10 @@ test('the right picture is accepted, and an untouched one is not', () => {
 test('the wrong ideas are recognised', () => {
   const cases = [
     ['a = [1]\nb = a\nprint(b)', 2, { '0|b': 'new' }, 'py_assign_copies'],
+    ['a=[1]\nb=a\nprint(b)', 2, { '0|b': 'new' }, 'py_assign_copies'],
+    ['a=[1]\nb=a\na=a+[2]\nprint(b)', 3, { 'heap|list#1[1]': '2' }, 'py_plus_changes_old'],
+    ['a=[2, 1]\nb=a.sort()\nprint(b)', 2, { '0|b': '-> list#1', 'heap|list#1[0]': '1', 'heap|list#1[1]': '2' }, 'py_method_returns_list'],
+    ['def f(v, b=[]):\n    b.append(v)\n    return b\n\nx=f(1)\ny=f(2)\nprint(y)', 6, { '0|y': 'new' }, 'py_default_is_fresh'],
     ['a = [[1], [2]]\nr = a[0]\nprint(r)', 2, { '0|r': 'new' }, 'py_assign_copies'],
     ['a = 5\nb = a\na = 6\nprint(b)', 3, { '0|a': '6', '0|b': '6' }, 'py_names_stay_linked'],
     ['a = 5\nb = a\na += 1\nprint(b)', 3, { '0|a': '6', '0|b': '6' }, 'py_names_stay_linked'],

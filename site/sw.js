@@ -1,5 +1,5 @@
 // Keeps the app working without internet.
-const NAME = 'pointerlens-6d30187664', FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'pointerlens.html', 'pointerlens-vscode.vsix'];
+const NAME = 'pointerlens-08e3db725b', FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'pointerlens.html', 'pointerlens-vscode.vsix'];
 addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES)).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(caches.keys().then(names => Promise.all(names.filter(n => n.startsWith('pointerlens-') && n !== NAME).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
