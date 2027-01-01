@@ -62,3 +62,12 @@ test('English and Marathi, and the cursor', () => {
   const s = 'x = [1]\nif x:\n    fo', g = guide(s, s.length, 'python'), a = accept(s, s.length, g, g.items.find(i => i.show.startsWith('for item')));
   assert.equal(s.slice(0, a.from) + a.text, 'x = [1]\nif x:\n    for item in x:\n        '); assert.equal(a.caret, a.from + a.text.length);
 });
+test('every note is a whole sentence', () => {
+  const note = (s, name) => guide(s, s.length, 'python').items.find(i => i.show === name).note;
+  assert.equal(note('marks = [1]\nmarks.', 'append()'), 'add at the end of marks');
+  for (const language of ['en', 'mr']) {
+    setLanguage(language);
+    for (const s of SAMPLES) for (const m of s.source.matchAll(/[.>\s]/g)) for (const i of guide(s.source.slice(0, m.index + 1), m.index + 1, s.language || 'c')?.items || []) assert.ok(i.note && i.note === i.note.trim() && !/\{x\}| {2}/.test(i.note), `${language}: ${i.show}: "${i.note}"`);
+  }
+  setLanguage('en');
+});

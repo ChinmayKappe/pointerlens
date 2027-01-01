@@ -1058,7 +1058,7 @@ function guide(source, at, language2 = "c") {
     return list.length ? { from, typed: t, items: list.slice(0, 40) } : null;
   };
   const starts = (n) => n.toLowerCase().startsWith(low), info = python ? readPython(before, source) : readC(before), alone = !rest.trim();
-  const call = (n, about = n) => add(`${n}()`, NO_VALUES.has(n) ? `${n}()$0` : `${n}($0)`, say(about), "function");
+  const call = (n, about = n, x = "") => add(`${n}()`, NO_VALUES.has(n) ? `${n}()$0` : `${n}($0)`, say(about, x), "function");
   const inside = /(\w+)(?:\[[^\]]*\])?\s*(\.|->)\s*\w*$/.exec(left);
   if (inside) {
     if (!python) {
@@ -1069,7 +1069,7 @@ function guide(source, at, language2 = "c") {
       if (c) {
         c.names.filter(starts).forEach((n) => add(n, n, say("attribute"), "name"));
         c.methods.filter(starts).forEach((n) => call(n, "function"));
-      } else for (const n of PY_METHODS[k.replace("module ", "")] || (k ? [] : [.../* @__PURE__ */ new Set([...PY_METHODS.list, ...PY_METHODS.dict, ...PY_METHODS.str])])) if (starts(n)) call(n);
+      } else for (const n of PY_METHODS[k.replace("module ", "")] || (k ? [] : [.../* @__PURE__ */ new Set([...PY_METHODS.list, ...PY_METHODS.dict, ...PY_METHODS.str])])) if (starts(n)) call(n, n, inside[1]);
     }
     return done(at - word.length);
   }

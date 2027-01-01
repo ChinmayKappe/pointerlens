@@ -170,14 +170,14 @@ export function guide(source, at, language = 'c') {
   const add = (show, code, note, kind) => { if (!items.some(i => i.show === show)) items.push({ show, code, note, kind }); };
   const done = from => { const t = source.slice(from, at); const list = items.filter(i => i.code.replace('$0', '') !== t); return list.length ? { from, typed: t, items: list.slice(0, 40) } : null; };
   const starts = n => n.toLowerCase().startsWith(low), info = python ? readPython(before, source) : readC(before), alone = !rest.trim();
-  const call = (n, about = n) => add(`${n}()`, NO_VALUES.has(n) ? `${n}()$0` : `${n}($0)`, say(about), 'function');
+  const call = (n, about = n, x = '') => add(`${n}()`, NO_VALUES.has(n) ? `${n}()$0` : `${n}($0)`, say(about, x), 'function');
 
   // After a dot or an arrow: what is inside
   const inside = /(\w+)(?:\[[^\]]*\])?\s*(\.|->)\s*\w*$/.exec(left);
   if (inside) {
     if (!python) { const v = info.names.find(n => n.name === inside[1]); for (const m of info.structs[v?.base.replace('struct ', '')] || []) if (starts(m.name)) add(m.name, m.name, say('member'), 'name'); } else {
       const k = inside[1] === 'self' ? Object.keys(info.classes).at(-1) : info.names.find(n => n.name === inside[1])?.kind || '', c = info.classes[k];
-      if (c) { c.names.filter(starts).forEach(n => add(n, n, say('attribute'), 'name')); c.methods.filter(starts).forEach(n => call(n, 'function')); } else for (const n of PY_METHODS[k.replace('module ', '')] || (k ? [] : [...new Set([...PY_METHODS.list, ...PY_METHODS.dict, ...PY_METHODS.str])])) if (starts(n)) call(n);
+      if (c) { c.names.filter(starts).forEach(n => add(n, n, say('attribute'), 'name')); c.methods.filter(starts).forEach(n => call(n, 'function')); } else for (const n of PY_METHODS[k.replace('module ', '')] || (k ? [] : [...new Set([...PY_METHODS.list, ...PY_METHODS.dict, ...PY_METHODS.str])])) if (starts(n)) call(n, n, inside[1]);
     }
     return done(at - word.length);
   }
