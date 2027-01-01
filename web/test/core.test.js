@@ -102,6 +102,10 @@ test('stories lead back to the cause', () => {
   assert.deepEqual(tell(program('09')), ['became_null 16', 'used 17']);
   assert.deepEqual(tell(program('08')), ['declared 6', 'used 7']);
   assert.deepEqual(tell(program('crash_divide')), ['became_zero 8', 'used 3']);
+  // Only a real pointer can move, not an array
+  for (const code of ['int m[3] = {1, 2, 3};\nm[3] = 4;', 'int m[3];\nm[3] = 4;', 'char w[3] = "hi";\nw[5] = 1;']) assert.deepEqual(tell(run(code)), ['declared 4', 'outside 5'], code);
+  assert.deepEqual(tell(run('int m[3];\nm[0] = 1;\nm[3] = 4;')), ['declared 4', 'outside 6']);
+  assert.deepEqual(tell(run('int m[3];\nint *p = m;\np = p + 3;\n*p = 4;')), ['made 4', 'moved 6', 'outside 7']);
 });
 
 test('programs that do not end, and bad code', () => {

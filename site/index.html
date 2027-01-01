@@ -3167,8 +3167,8 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     through(node, e, self) {
       const base = e.array ? e.array.via?.name : null, rt2 = this;
       const via = { name: base || this.text(node), self };
-      const at = node.k === "id" || node.k === "member" || node.k === "index" ? this.find(node.name) : null;
-      if (node.k === "id" && at && !at.constant) Object.defineProperty(via, "at", { get: () => (at.object || rt2.frames.at(-1).objects.get(at)).start });
+      const at = node.k === "id" && !e.array ? this.find(node.name) : null;
+      if (at && !at.constant) Object.defineProperty(via, "at", { get: () => (at.object || rt2.frames.at(-1).objects.get(at)).start });
       return via;
     }
     index(n) {

@@ -750,8 +750,8 @@ export class Runtime {
   through(node, e, self) {
     const base = e.array ? e.array.via?.name : null, rt = this;
     const via = { name: base || this.text(node), self };
-    const at = node.k === 'id' || node.k === 'member' || node.k === 'index' ? this.find(node.name) : null;
-    if (node.k === 'id' && at && !at.constant) Object.defineProperty(via, 'at', { get: () => (at.object || rt.frames.at(-1).objects.get(at)).start });
+    const at = node.k === 'id' && !e.array ? this.find(node.name) : null;       // an array is not a pointer that can move
+    if (at && !at.constant) Object.defineProperty(via, 'at', { get: () => (at.object || rt.frames.at(-1).objects.get(at)).start });
     return via;
   }
 
