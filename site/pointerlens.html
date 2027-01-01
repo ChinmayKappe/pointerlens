@@ -28,6 +28,9 @@ main{padding:0 max(16px,2.5vw)}.top{padding:clamp(16px,2.5vw,32px) 0 16px}.top p
 .line{display:block;padding-right:16px}.line i{display:inline-block;width:52px;padding-right:14px;text-align:right;color:var(--soft);font-style:normal;user-select:none;font-size:14px}.line.now{background:var(--mark)}.line.wrong i{background:var(--red);color:var(--bg)}.line.warned i{text-decoration:underline wavy var(--red)}
 .c-note{color:var(--soft)}.c-text{color:var(--ok)}.c-pre{color:var(--soft)}.c-num{color:var(--red)}.c-word{color:var(--pen)}.line.now .c-note,.line.now .c-pre,.line.now i{color:var(--ink)}
 #status{margin:0 0 10px;font-size:18px;font-weight:600;max-width:none;min-height:28px}#status code{font-weight:400;background:var(--mark);padding:2px 7px;border-radius:3px}
+#editor{position:relative}.write>.tick{width:fit-content;cursor:pointer}
+.guide{position:absolute;z-index:6;width:max-content;max-width:min(100%,560px);max-height:236px;overflow-y:auto;background:var(--pane);border:1.5px solid var(--pen);border-radius:5px;box-shadow:0 8px 24px #0004;padding:4px}.guide [role=option]{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:space-between;align-items:baseline;padding:5px 10px;border-radius:3px;cursor:pointer}.guide code{font-size:15px;white-space:pre-wrap}.guide small{color:var(--soft);font-size:14px}.guide [role=option]:hover{background:light-dark(#eef2fc,#2a3150)}.guide [aria-selected=true]{background:light-dark(#dbe3fd,#33407a)!important}.guide [aria-selected=true] small{color:var(--ink)}
+#fixes{margin-top:16px;border:2px solid var(--ok);border-radius:5px;padding:12px 14px;background:var(--pane)}.drawing #fixes{display:none}#fixes ol{list-style:none;margin:6px 0 0;padding:0}#fixes li+li{border-top:1.5px solid var(--line);margin-top:12px;padding-top:8px}#fixes p{max-width:none}#fixes dl{margin:6px 0;display:grid;gap:6px}#fixes .old,#fixes .new{display:grid;grid-template-columns:90px minmax(0,1fr);gap:0 10px;align-items:baseline}#fixes dt{color:var(--soft);font-size:15px}#fixes dt:only-child{grid-column:1/-1;color:var(--ink)}#fixes dd{margin:0}#fixes code{font-size:16px;white-space:pre-wrap}#fixes .try{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#fixes .try .new{flex:1 1 260px}#fixes mark{color:inherit;border-radius:2px;background:light-dark(#bfe8d1,#1d5a3c);font-weight:700}#fixes .old mark{background:light-dark(#f8c9cf,#70303a)}#fixes .row{margin-top:8px}#fixes .row p{margin:0}
 .slide{margin:8px 0}.slide input[type=range]{flex:1 1 140px;padding:0;border:0;background:none;accent-color:var(--pen)}output{font-variant-numeric:tabular-nums}.tick{display:flex;align-items:center;gap:8px;min-height:44px}.tick input{width:20px;height:20px;min-height:0;accent-color:var(--pen)}
 .paper,#work{position:relative;background:var(--pane);border:1.5px solid var(--line);border-radius:5px;padding:12px;min-height:240px}
 .paper>.scroll,.board .scroll,#work .scroll,#verdict .scroll{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border-radius:3px}
@@ -42,7 +45,7 @@ main{padding:0 max(16px,2.5vw)}.top{padding:clamp(16px,2.5vw,32px) 0 16px}.top p
 .pop{position:absolute;z-index:5;width:min(330px,100%);background:var(--pane);border:2px solid var(--pen);border-radius:6px;padding:12px;box-shadow:0 8px 24px #0004}.pop p{margin:0 0 8px;font-weight:600}.pop p:empty{display:none}.pop form{display:flex;gap:8px;margin-bottom:8px}.pop input{flex:1;font-family:var(--mono)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;max-height:200px;overflow:auto}.chips button{padding:4px 10px;font-size:15px}.chips [aria-pressed]{border-color:var(--pen);border-width:2.5px}
 .below{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:16px}.below pre{margin:6px 0;padding:10px;background:light-dark(#15181f,#0c0d10);color:#fff;border-radius:5px;font:15px/1.5 var(--mono);overflow:auto;max-height:200px;white-space:pre-wrap}
 .fault{background:var(--pale);border-radius:5px;padding:10px 14px;margin:8px 0}.fault>p{font-weight:600;color:var(--red);margin:0 0 6px}.story{list-style:none;margin:0;padding:0}.story li+li::before{content:"";display:block;width:2px;height:10px;background:var(--red);margin-left:20px}.story button{width:100%;text-align:left;display:block;padding:9px 12px}.story [aria-current]{background:var(--mark)}.notes{padding:0;list-style:none}.where{padding:2px 8px;font-size:14px}
-.more{margin:clamp(32px,4vw,56px) calc(-1*max(16px,2.5vw)) 0;padding:clamp(28px,4vw,52px) max(16px,2.5vw);background:light-dark(#ffe45c,#3a3410)}.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px 32px;margin-top:20px}.four p{margin-bottom:0}
+.more{margin:clamp(32px,4vw,56px) calc(-1*max(16px,2.5vw)) 0;padding:clamp(28px,4vw,52px) max(16px,2.5vw);background:light-dark(#ffe45c,#3a3410)}.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 40px;margin-top:20px}.four p{margin-bottom:0}
 #task{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start}#task h2{margin-bottom:10px}.listing{border:1.5px solid var(--line);border-radius:5px;background:var(--pane);padding:8px 0;overflow-x:auto;font-size:15px}.listing .line{min-width:max-content}
 #write{margin-top:14px}#write .row>input{flex:1 1 200px;width:auto}#verdict{margin-top:10px}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 40px;padding:clamp(28px,4vw,48px) 0}.wide{grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);padding-top:12px}.split textarea{margin:6px 0 10px}.split .row>input{flex:1 1 180px;width:auto;text-overflow:ellipsis}
@@ -74,6 +77,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     <div class="write">
       <div class="row"><div class="codes" role="group" data-label="code_language" aria-label="Programming language"><button type="button" data-code="c" aria-pressed="true">C</button><button type="button" data-code="python" aria-pressed="false">Python</button></div><select id="sample" data-label="sample" aria-label="Example program"></select><button type="button" id="follow" hidden></button></div>
       <p id="followed" class="quiet" aria-live="polite"></p>
+      <label class="tick"><input type="checkbox" id="guide"><span data-t="guide">Guide: suggest code while I type</span></label>
       <div id="editor"></div>
       <label for="stdin" data-t="stdin">Input for scanf (one value per line)</label>
       <textarea id="stdin" class="code" rows="2" spellcheck="false" autocapitalize="off"></textarea>
@@ -85,11 +89,12 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         <div class="row slide"><input type="range" id="slider" min="0" aria-label="Step"><output id="count"></output><label class="tick"><input type="checkbox" id="addresses"><span data-t="addresses">Show addresses</span></label></div>
       </div>
       <div id="memory" class="paper"></div>
+      <div id="fixes" aria-live="polite" hidden></div>
       <div class="below"><div id="problems"></div><div id="printed"></div></div>
     </div>
   </div>
   <div class="more"><h2 data-t="more_title">It does more than show memory</h2>
-    <div class="four"><div><h3 data-t="more_1"></h3><p data-t="more_1_text"></p></div><div><h3 data-t="more_2"></h3><p data-t="more_2_text"></p></div><div><h3 data-t="more_3"></h3><p data-t="more_3_text"></p></div><div><h3 data-t="more_4"></h3><p data-t="more_4_text"></p></div></div>
+    <div class="four"><div><h3 data-t="more_1"></h3><p data-t="more_1_text"></p></div><div><h3 data-t="more_2"></h3><p data-t="more_2_text"></p></div><div><h3 data-t="more_3"></h3><p data-t="more_3_text"></p></div><div><h3 data-t="more_4"></h3><p data-t="more_4_text"></p></div><div><h3 data-t="more_5"></h3><p data-t="more_5_text"></p></div><div><h3 data-t="more_6"></h3><p data-t="more_6_text"></p></div></div>
   </div>
 </section>
 <section id="practice" hidden>
@@ -276,6 +281,25 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       get_any_text: "In Chrome or Edge, press Follow a file in the lab and choose your .c or .py file. Each time you save in Code::Blocks, IDLE or any other editor, the picture updates.",
       get_install: "Install as an app",
       in_folder: "You will find this in the project’s downloads folder.",
+      guide: "Guide: suggest code while I type",
+      guide_list: "Suggested code",
+      fix_title: "Did you mean this line?",
+      fix_titles: "Did you mean these lines?",
+      fix_yours: "Your line",
+      fix_maybe: "Maybe",
+      fix_or: "Or",
+      fix_add: "Add this",
+      fix_remove: "This line is not needed.",
+      fix_remove_go: "Remove it",
+      fix_use: "Use this line",
+      fix_all: "Use all {n}",
+      fix_runs: "We ran it: with this change, the mistake is gone and the program runs.",
+      fix_runs_all: "We ran it: with these changes, the mistakes are gone and the program runs.",
+      fix_left: "This helps, but another mistake is left at line {line}.",
+      more_5: "It finds small slips",
+      more_5_text: "A missing bracket, a wrong spelling, = for ==. It shows the line you probably meant, after running the program with it.",
+      more_6: "It guides you while you type",
+      more_6_text: "Tick Guide above the code. A list offers your own names and whole lines that fit your program.",
       more_title: "It does more than show memory",
       more_1: "It checks your idea first",
       more_1_text: "You draw what a line will do before you see it. Fifteen common wrong ideas are recognised by name: seven for C and eight for Python.",
@@ -572,6 +596,25 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       get_any_text: "Chrome किंवा Edge मध्ये लॅबमधले “फाइल जोडा” दाबा आणि .c किंवा .py फाइल निवडा. Code::Blocks, IDLE किंवा इतर एडिटरमध्ये सेव्ह केले की चित्र बदलते.",
       get_install: "अ‍ॅप म्हणून इन्स्टॉल करा",
       in_folder: "हे प्रोजेक्टच्या downloads फोल्डरमध्ये आहे.",
+      guide: "मार्गदर्शक: लिहिताना कोड सुचवा",
+      guide_list: "सुचवलेला कोड",
+      fix_title: "तुम्हाला ही ओळ लिहायची होती का?",
+      fix_titles: "तुम्हाला या ओळी लिहायच्या होत्या का?",
+      fix_yours: "तुमची ओळ",
+      fix_maybe: "कदाचित",
+      fix_or: "किंवा",
+      fix_add: "हे जोडा",
+      fix_remove: "ही ओळ नको आहे.",
+      fix_remove_go: "काढून टाका",
+      fix_use: "ही ओळ वापरा",
+      fix_all: "सर्व {n} वापरा",
+      fix_runs: "आम्ही चालवून पाहिले: या बदलाने चूक जाते आणि प्रोग्राम चालतो.",
+      fix_runs_all: "आम्ही चालवून पाहिले: या बदलांनी चुका जातात आणि प्रोग्राम चालतो.",
+      fix_left: "याने मदत होते, पण ओळ {line} वर अजून एक चूक आहे.",
+      more_5: "छोट्या चुका शोधते",
+      more_5_text: "राहिलेला कंस, चुकलेले स्पेलिंग, == ऐवजी =. प्रोग्राम चालवून पाहून, तुम्हाला कोणती ओळ लिहायची होती ते दाखवते.",
+      more_6: "लिहिताना मार्ग दाखवते",
+      more_6_text: "कोडच्या वर असलेल्या मार्गदर्शक वर खूण करा. तुमची नावे आणि तुमच्या प्रोग्रामला जुळणाऱ्या पूर्ण ओळी यादीत दिसतात.",
       more_title: "हे फक्त मेमरी दाखवत नाही",
       more_1: "आधी तुमची कल्पना तपासते",
       more_1_text: "ओळ काय करेल ते पाहण्याआधी तुम्ही काढता. नेहमीच्या पंधरा चुकीच्या कल्पना ओळखल्या जातात: C च्या सात आणि Python च्या आठ.",
@@ -1062,7 +1105,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       throw new CError(m, line3);
     };
     const is = (v, n = 0) => (peek(n).t === "p" || peek(n).t === "kw") && peek(n).v === v;
-    const accept = (v) => is(v) && tokens[pos++];
+    const accept2 = (v) => is(v) && tokens[pos++];
     const expect = (v) => {
       if (is(v)) return tokens[pos++];
       const before = tokens[pos - 1] || peek();
@@ -1119,10 +1162,10 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         type2 = { k, tag: name, size: 0, align: 1, fields: null };
         if (name) scopes.at(-1).tags.set(name, type2);
       }
-      if (accept("{")) {
+      if (accept2("{")) {
         if (type2.fields) fail2(`${k} ${name} is defined twice`);
         const fields = [];
-        while (!accept("}")) {
+        while (!accept2("}")) {
           const { type: base } = specifiers();
           do {
             const d = declarator(base);
@@ -1130,7 +1173,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
             if (d.type.k !== "ptr" && !d.type.size) fail2(`the member ${d.name} needs a complete type`, d.line);
             if (fields.some((f) => f.name === d.name)) fail2(`the member ${d.name} appears twice`, d.line);
             fields.push({ name: d.name, type: d.type });
-          } while (accept(","));
+          } while (accept2(","));
           expect(";");
         }
         layoutRecord(type2, fields);
@@ -1140,22 +1183,22 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     function enumeration() {
       pos++;
       if (peek().t === "id") pos++;
-      if (accept("{")) {
+      if (accept2("{")) {
         let next = 0n;
-        while (!accept("}")) {
+        while (!accept2("}")) {
           const name = tokens[pos++];
-          if (accept("=")) next = constant(conditional());
+          if (accept2("=")) next = constant(conditional());
           scopes.at(-1).names.set(name.v, { constant: next++ });
-          if (!accept(",") && !is("}")) expect("}");
+          if (!accept2(",") && !is("}")) expect("}");
         }
       }
       return T.int;
     }
     function declarator(base, abstract = false) {
       let type2 = base;
-      while (accept("*")) {
+      while (accept2("*")) {
         type2 = pointerTo(type2);
-        while (accept("const") || accept("volatile")) ;
+        while (accept2("const") || accept2("volatile")) ;
       }
       let name = null, line3 = peek().line, inner = null, start = peek().start;
       if (is("(") && (is("*", 1) || is("(", 1) && !abstract)) {
@@ -1185,7 +1228,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       return { name, type: type2, line: line3, start };
     }
     function suffix(type2) {
-      if (accept("[")) {
+      if (accept2("[")) {
         let len = null, dynamic = null;
         if (!is("]")) {
           const e = conditional(), value = tryConstant(e);
@@ -1200,12 +1243,12 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         if (dynamic) t2.dynamic = dynamic;
         return t2;
       }
-      if (accept("(")) {
+      if (accept2("(")) {
         const params = [];
         let variadic = false;
         if (is("void") && is(")", 1)) pos++;
         while (!is(")")) {
-          if (accept("...")) {
+          if (accept2("...")) {
             variadic = true;
             break;
           }
@@ -1213,7 +1256,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           if (d.type.k === "array") d.type = pointerTo(d.type.of);
           if (d.type.k === "func") d.type = pointerTo(d.type);
           params.push(d);
-          if (!accept(",")) break;
+          if (!accept2(",")) break;
         }
         expect(")");
         return funcOf(type2, params, variadic);
@@ -1249,7 +1292,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     function expression() {
       const from = peek();
       let e = assignment();
-      while (accept(",")) e = node(from, "comma", { a: e, b: assignment() });
+      while (accept2(",")) e = node(from, "comma", { a: e, b: assignment() });
       return e;
     }
     function assignment() {
@@ -1262,7 +1305,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     }
     function conditional() {
       const from = peek(), test = binary2(1);
-      if (!accept("?")) return test;
+      if (!accept2("?")) return test;
       const yes = expression();
       expect(":");
       const no = conditional();
@@ -1289,7 +1332,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         const a = unary2();
         return node(from, "unary", { op: from.v, a });
       }
-      if (accept("sizeof")) {
+      if (accept2("sizeof")) {
         if (is("(") && isType(1)) {
           pos++;
           const of = typeInBrackets();
@@ -1311,15 +1354,15 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       const from = peek();
       let e = primary();
       while (true) {
-        if (accept("[")) {
+        if (accept2("[")) {
           const i = expression();
           expect("]");
           e = node(from, "index", { a: e, i });
-        } else if (accept("(")) {
+        } else if (accept2("(")) {
           const args = [];
           while (!is(")")) {
             args.push(assignment());
-            if (!accept(",")) break;
+            if (!accept2(",")) break;
           }
           expect(")");
           e = node(from, "call", { f: e, args });
@@ -1357,27 +1400,27 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     }
     function initializer() {
       const from = peek();
-      if (!accept("{")) return assignment();
+      if (!accept2("{")) return assignment();
       const items3 = [];
       while (!is("}")) {
         let field = null, index = null;
-        if (accept(".")) {
+        if (accept2(".")) {
           field = tokens[pos++].v;
           expect("=");
-        } else if (accept("[")) {
+        } else if (accept2("[")) {
           index = Number(constant(conditional()));
           expect("]");
           expect("=");
         }
         items3.push({ field, index, value: initializer() });
-        if (!accept(",")) break;
+        if (!accept2(",")) break;
       }
       expect("}");
       return node(from, "list", { items: items3 });
     }
     function declaration(global) {
       const from = peek(), { type: base, flags } = specifiers(), found3 = [];
-      if (accept(";")) return node(from, "decl", { vars: [], silent: true });
+      if (accept2(";")) return node(from, "decl", { vars: [], silent: true });
       do {
         const d = declarator(base);
         if (flags.typedef) {
@@ -1394,7 +1437,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         const again = scopes.at(-1).names.get(d.name);
         if (again && !again.typedef && !(global && flags.extern)) fail2(`${d.name} is declared twice`, d.line);
         scopes.at(-1).names.set(d.name, { variable: true });
-        const init = accept("=") ? initializer() : null;
+        const init = accept2("=") ? initializer() : null;
         if (d.type.k === "array" && d.type.len === null && !d.type.dynamic) {
           if (!init) fail2(`the array ${d.name} needs a size`, d.line);
           const n = init.k === "str" ? init.bytes.length + 1 : init.k === "list" ? listLength(init) : fail2("an array must be initialised with { }", d.line);
@@ -1402,7 +1445,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         }
         if (!d.type.size && !d.type.dynamic && isRecord(d.type)) fail2(`${d.type.k} ${d.type.tag || ""} is not defined yet`, d.line);
         found3.push({ ...d, init, static: !!flags.static, isConst: !!flags.const && d.type.k !== "ptr", extern: !!flags.extern });
-      } while (accept(","));
+      } while (accept2(","));
       expect(";");
       return node(from, "decl", { vars: found3, silent: !!flags.typedef || found3.every((v) => v.prototype) });
     }
@@ -1432,8 +1475,8 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
     }
     function statement() {
       const from = peek();
-      if (accept(";")) return node(from, "empty", {});
-      if (accept("{")) {
+      if (accept2(";")) return node(from, "empty", {});
+      if (accept2("{")) {
         return scoped(() => {
           const body = [];
           while (!is("}")) {
@@ -1445,21 +1488,21 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         });
       }
       if (isType() && !(peek().t === "id" && is(":", 1))) return declaration(false);
-      if (accept("if")) {
+      if (accept2("if")) {
         expect("(");
         const test = expression();
         expect(")");
-        const yes = scoped(statement), no = accept("else") ? scoped(statement) : null;
+        const yes = scoped(statement), no = accept2("else") ? scoped(statement) : null;
         return node(from, "if", { test, yes, no });
       }
-      if (accept("while")) {
+      if (accept2("while")) {
         expect("(");
         const test = expression();
         expect(")");
         const body = scoped(statement);
         return node(from, "while", { test, body });
       }
-      if (accept("do")) {
+      if (accept2("do")) {
         const body = scoped(statement), at = expect("while");
         expect("(");
         const test = expression();
@@ -1467,10 +1510,10 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         expect(";");
         return node(from, "do", { test, body, testLine: at.line });
       }
-      if (accept("for")) {
+      if (accept2("for")) {
         return scoped(() => {
           expect("(");
-          const init = accept(";") ? null : isType() ? declaration(false) : (() => {
+          const init = accept2(";") ? null : isType() ? declaration(false) : (() => {
             const e2 = expression();
             expect(";");
             return { k: "expr", e: e2, line: e2.line };
@@ -1483,44 +1526,44 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           return node(from, "for", { init, test, next, body });
         });
       }
-      if (accept("switch")) {
+      if (accept2("switch")) {
         expect("(");
         const test = expression();
         expect(")");
         const body = scoped(statement);
         return node(from, "switch", { test, body });
       }
-      if (accept("case")) {
+      if (accept2("case")) {
         const value = constant(conditional());
         expect(":");
         return node(from, "case", { value });
       }
-      if (accept("default")) {
+      if (accept2("default")) {
         expect(":");
         return node(from, "case", { value: null });
       }
-      if (accept("break")) {
+      if (accept2("break")) {
         expect(";");
         return node(from, "break", {});
       }
-      if (accept("continue")) {
+      if (accept2("continue")) {
         expect(";");
         return node(from, "continue", {});
       }
-      if (accept("return")) {
+      if (accept2("return")) {
         const e2 = is(";") ? null : expression();
         expect(";");
         return node(from, "return", { e: e2 });
       }
-      if (accept("goto")) fail2("goto is not supported here", from.line);
-      if (accept("else")) fail2("this 'else' has no 'if' before it", from.line);
+      if (accept2("goto")) fail2("goto is not supported here", from.line);
+      if (accept2("else")) fail2("this 'else' has no 'if' before it", from.line);
       const e = expression();
       expect(";");
       return node(from, "expr", { e });
     }
     const items2 = [];
     while (peek().t !== "eof") {
-      if (accept(";")) continue;
+      if (accept2(";")) continue;
       if (!isType()) fail2(peek().t === "id" && is("(", 1) ? `the function ${peek().v} needs a return type, such as int or void` : `expected a declaration but found ${show2(peek())}`);
       items2.push(declaration(true));
     }
@@ -5519,8 +5562,8 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         }
         return Object.assign(out, { kind: "pointer", value: this.address(v), target: { status: "valid", label: v.label, offset: 0 } });
       };
-      const quiet = ([name, v]) => name.startsWith("__") || v instanceof Module || (v instanceof Func || v instanceof Class || v instanceof Type || v instanceof Builtin) && v.name === name;
-      const stack = this.frames.map((f, depth) => ({ function: depth ? f.name : "<module>", line: f.line, variables: [...f.vars].filter((x) => !quiet(x)).map(([name, v]) => node(v, name, { name, parameter: f.params?.has(name) || false })) }));
+      const quiet2 = ([name, v]) => name.startsWith("__") || v instanceof Module || (v instanceof Func || v instanceof Class || v instanceof Type || v instanceof Builtin) && v.name === name;
+      const stack = this.frames.map((f, depth) => ({ function: depth ? f.name : "<module>", line: f.line, variables: [...f.vars].filter((x) => !quiet2(x)).map(([name, v]) => node(v, name, { name, parameter: f.params?.has(name) || false })) }));
       while (waiting.length) {
         const v = waiting.shift(), label = v.label, part = (x, end, more) => node(x, label + end, { parent: label, ...more });
         const whole2 = { label, type: typeName2(v), address: this.address(v), size: 8, initialised: true };
@@ -5745,31 +5788,31 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       return (f) => new Func({ name, full: scope.kind === "class" ? `${scope.name}.${name}` : name, params: n.params, line: n.line, body: run, quick, outer: f, defaults: new Map(defaults.map(([p, e]) => [p, e(f)])), scope: inner });
     }
     statement(s, scope) {
-      const rt2 = this, { line: line3 } = s, say = s.joined ? () => rt2.tick() : (f) => rt2.step(f, line3);
+      const rt2 = this, { line: line3 } = s, say2 = s.joined ? () => rt2.tick() : (f) => rt2.step(f, line3);
       switch (s.k) {
         case "expr": {
           if (["str", "num", "const"].includes(s.e.k)) return null;
           if (s.e.k === "compare" && s.e.rest[0].op === "==") this.warn(line3, "py_compare_only");
           const e = this.expression(s.e, scope);
           return (f) => {
-            say(f);
+            say2(f);
             e(f);
             return 0;
           };
         }
         case "pass":
           return (f) => {
-            say(f);
+            say2(f);
             return 0;
           };
         case "break":
           return (f) => {
-            say(f);
+            say2(f);
             return BREAK2;
           };
         case "continue":
           return (f) => {
-            say(f);
+            say2(f);
             return CONTINUE2;
           };
         case "global":
@@ -5780,7 +5823,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           if (scope.kind !== "function") throw new CError("'return' is outside a function", line3);
           const e = s.e ? this.expression(s.e, scope) : () => null;
           return (f) => {
-            say(f);
+            say2(f);
             return { value: e(f) };
           };
         }
@@ -5788,7 +5831,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           const e = this.expression(s.e, scope), targets = s.targets.map((x) => this.target(x, scope));
           if (s.e.k === "call" && s.e.f.k === "attr" && noneMakers.has(s.e.f.name) && ["append", "extend", "sort", "reverse", "insert"].includes(s.e.f.name)) this.warn(line3, "py_method_none");
           return (f) => {
-            say(f);
+            say2(f);
             const v = e(f);
             for (const put2 of targets) put2(f, v);
             return 0;
@@ -5799,7 +5842,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           if (x.k === "name") {
             const get = this.load(x, scope), put2 = this.keep(x.name, scope);
             return (f) => {
-              say(f);
+              say2(f);
               const old = get(f);
               put2(f, augment(op, old, e(f), about));
               return 0;
@@ -5809,14 +5852,14 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           if (x.k === "index") {
             const i = this.expression(x.i, scope);
             return (f) => {
-              say(f);
+              say2(f);
               const o = a(f), k = i(f);
               setItem(o, k, augment(op, getItem(o, k, name), e(f), about), name);
               return 0;
             };
           }
           return (f) => {
-            say(f);
+            say2(f);
             const o = a(f), v = augment(op, getAttr(o, x.name, name), e(f), about);
             o.attrs.set(x.name, v);
             touch(o);
@@ -5826,7 +5869,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "if": {
           const test = this.expression(s.test, scope), yes = this.block(s.body, scope), no = s.other && this.block(s.other, scope);
           return (f) => {
-            say(f);
+            say2(f);
             return truth2(test(f)) ? yes(f) : no ? no(f) : 0;
           };
         }
@@ -5834,7 +5877,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
           const test = this.expression(s.test, scope), body = this.block(s.body, scope), other = s.other && this.block(s.other, scope);
           return (f) => {
             for (; ; ) {
-              say(f);
+              say2(f);
               if (!truth2(test(f))) return other ? other(f) : 0;
               const signal = body(f);
               if (signal === BREAK2) return 0;
@@ -5845,14 +5888,14 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "for": {
           const of = this.expression(s.of, scope), put2 = this.target(s.target, scope), body = this.block(s.body, scope), other = s.other && this.block(s.other, scope), about = { name: this.text(s.of) };
           return (f) => {
-            say(f);
+            say2(f);
             const it = iterator(of(f), about);
             for (let v = it.next(); v !== END; v = it.next()) {
               put2(f, v);
               const signal = body(f);
               if (signal === BREAK2) return 0;
               if (signal && signal !== CONTINUE2) return signal;
-              say(f);
+              say2(f);
             }
             return other ? other(f) : 0;
           };
@@ -5860,7 +5903,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "def": {
           const make2 = this.define(s, scope, s.body), put2 = this.keep(s.name, scope);
           return (f) => {
-            say(f);
+            say2(f);
             put2(f, make2(f));
             return 0;
           };
@@ -5868,7 +5911,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "class": {
           const inner = { kind: "class", names: this.stored(s.body).names, parent: scope, name: s.name }, bases = s.bases.map((b) => this.expression(b, scope)), body = this.block(s.body, inner), put2 = this.keep(s.name, scope);
           return (f) => {
-            say(f);
+            say2(f);
             const parents = bases.map((b) => b(f));
             for (const p of parents) if (!(p instanceof Class)) fail("TypeError", "this cannot be used as a base class here");
             const g = { name: s.name, vars: /* @__PURE__ */ new Map(), outer: f, line: line3, quiet: true, hidden: true };
@@ -5904,7 +5947,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
             };
           });
           return (f) => {
-            say(f);
+            say2(f);
             for (const run of each2) run(f);
             return 0;
           };
@@ -5912,7 +5955,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "assert": {
           const test = this.expression(s.test, scope), message = s.message && this.expression(s.message, scope);
           return (f) => {
-            say(f);
+            say2(f);
             if (!truth2(test(f))) throw new Raised(message ? exception("AssertionError", message(f)) : exception("AssertionError"));
             return 0;
           };
@@ -5920,7 +5963,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "raise": {
           const e = s.e && this.expression(s.e, scope);
           return (f) => {
-            say(f);
+            say2(f);
             if (!e) {
               if (rt2.handling) throw rt2.handling;
               fail("RuntimeError", "No active exception to reraise");
@@ -5934,7 +5977,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "import": {
           const parts = s.items.map(({ name, as }) => [name, this.keep(as, scope)]);
           return (f) => {
-            say(f);
+            say2(f);
             for (const [name, put2] of parts) put2(f, rt2.module(name));
             return 0;
           };
@@ -5942,7 +5985,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
         case "from": {
           const parts = s.items.map(({ name, as }) => [name, this.keep(as, scope)]);
           return (f) => {
-            say(f);
+            say2(f);
             const m = rt2.module(s.name);
             for (const [name, put2] of parts) {
               if (!m.attrs.has(name)) fail("ImportError", `cannot import name '${name}' from '${s.name}'`);
@@ -6413,9 +6456,9 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
   function pythonForPicture(question, said, stepAfter2) {
     const { before, source, depth } = question;
     if (BLOCK.test(source) || [...said.values()].includes(null)) return null;
-    const changed = compare2({ ...question, kept: question.known }, said, before).map((d) => ({ key: d.key, now: d.said, old: d.real }));
-    if (!changed.length) return { nothing: true };
-    if (changed.length > 3) return null;
+    const changed2 = compare2({ ...question, kept: question.known }, said, before).map((d) => ({ key: d.key, now: d.said, old: d.real }));
+    if (!changed2.length) return { nothing: true };
+    if (changed2.length > 3) return null;
     const original = words2(source), cost2 = (c) => c.length / 10 + [...words2(c)].filter((w) => !original.has(w)).length * 3 + (/(^|= |\()-?\d+\)?$/.test(c) ? 4 : 0);
     const own = [...before].filter(([k]) => placeOf(k) === String(depth) || placeOf(k) === "0" && !before.has(`${depth}|${labelOf(k)}`));
     const reach = (label) => {
@@ -6438,7 +6481,7 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       const same2 = [...before].filter(([k, v]) => v === value && k !== key && !k.startsWith("heap|") && own.some(([x]) => x === k)).map(([k]) => labelOf(k));
       return value[0] === "@" ? [...same2, ...reach(value.slice(1))] : [...same2, value.slice(1)];
     };
-    const parts = changed.map(({ key, now, old }) => {
+    const parts = changed2.map(({ key, now, old }) => {
       const out = [];
       if (!key.startsWith("heap|")) {
         if (placeOf(key) !== String(depth)) return out;
@@ -6546,13 +6589,13 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       const m = new RegExp(`\\b${name}\\s*\\(([^()]*)\\)`).exec(q.source);
       if (!m) continue;
       const args = m[1].split(",").map((a) => a.trim()), start = first.variables.filter((v) => v.parameter), end = last.variables.filter((v) => v.parameter);
-      const changed = args.filter((arg, i) => {
+      const changed2 = args.filter((arg, i) => {
         const key = new RegExp(`^${NAME2}$`).test(arg) && here2(q, arg), a = start[i], b = end[i];
         if (!key || !a || !b || !["int", "char", "float"].includes(a.kind)) return false;
         const real2 = q.after.values.get(key);
         return real2 === q.before.values.get(key) && a.value !== b.value && said.get(key) !== real2 && said.get(key) === `=${b.value}`;
       });
-      if (changed.length) return found2("call_changes_arguments", { names: changed, f: name });
+      if (changed2.length) return found2("call_changes_arguments", { names: changed2, f: name });
     }
     return null;
   }
@@ -6765,6 +6808,803 @@ footer{padding:20px max(16px,2.5vw);background:var(--band);color:#fff}
       if (!equal) differences.push({ row, predicted: answer, actual: question.after.show(row.key) });
     }
     return { correct: !differences.length, differences, predicted, misconception: differences.length ? findMisconception(question, predicted) : null };
+  }
+
+  // core/fix.js
+  var C_WORDS = "int char float double void long short unsigned signed struct union enum typedef const static if else for while do switch case default break continue return sizeof bool include define main".split(" ");
+  var PY_WORDS = "False None True and as assert break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while self __init__".split(" ");
+  var HEADERS2 = ["stdio.h", "stdlib.h", "string.h", "math.h", "ctype.h", "limits.h", "time.h", "stdbool.h"];
+  var KNOWN = { c: [...C_WORDS, ...Object.keys(LIBRARY), ...Object.keys(CONSTANTS)], python: [...PY_WORDS, ...BUILTINS.keys(), ...Object.values(METHODS).flatMap((m) => Object.keys(m)), ...Object.keys(MODULES)] };
+  var SLIPS = ["out_of_bounds", "printf_type", "printf_missing", "scanf_ampersand", "scanf_type", "NameError", "AttributeError", "TypeError", "IndexError", "KeyError", "ModuleNotFoundError"];
+  var WARNINGS = ["assign_in_condition", "scanf_ampersand", "number_to_pointer", "pointer_to_number", "py_is_literal", "py_method_none"];
+  function distance(a, b) {
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 0; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function mistake(source, language2, options, run = true) {
+    const r = trace3(source, run ? options : { ...options, maxSteps: 1 }, language2);
+    if (r.status === "compile_error") {
+      const { line: line3, message } = r.error, fails = (f) => {
+        try {
+          f();
+          return false;
+        } catch {
+          return true;
+        }
+      };
+      const [read, parse3] = language2 === "python" ? [tokenize2, parse2] : [tokenize, parse];
+      return { stage: fails(() => read(source)) ? 0 : fails(() => parse3(source)) ? 1 : 2, line: line3, step: 0, text: message, error: r.error, order: /never closed with }/.test(message) ? source.split("\n").length : line3 };
+    }
+    if (!run) return null;
+    const p = r.problems.find((x) => x.kind !== "leak");
+    const w = r.warnings.find((x) => WARNINGS.includes(x.code));
+    if (p && (!w || SLIPS.includes(p.error || p.kind))) return { stage: 3, line: p.line, step: p.step, text: p.kind + p.text + p.name, problem: p };
+    return w ? { stage: 4, line: w.line, step: 0, text: w.code, warning: w } : null;
+  }
+  var later = (now, old) => !now || (now.stage !== old.stage ? now.stage > old.stage : now.stage === 3 ? now.step > old.step || now.step === old.step && now.text !== old.text : (now.order ?? now.line) > (old.order ?? old.line) || now.stage % 4 === 0 && now.line === old.line && now.text !== old.text);
+  var TOKEN = /(\/\/.*|\/\*.*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(["'].*)|([A-Za-z_]\w*)|(\d[\w.]*)|(\s+)|(->|[-+*/%=!<>&|^]=|&&|\|\||\+\+|--|<<|>>|.)/g;
+  function split(code3, python) {
+    const out = [];
+    for (const m of (python ? code3.replace(/\/\//g, "") : code3).matchAll(TOKEN)) out.push({ v: m[0].replace(/\u0001/g, "/"), at: m.index, t: ["note", "text", "open", "word", "num", "space", "op"][m.slice(1).findIndex((x) => x !== void 0)] });
+    return out;
+  }
+  function corrections(line3, all2, language2, bad) {
+    const out = /* @__PURE__ */ new Map(), python = language2 === "python", message = bad.text || "", problem = bad.problem || {};
+    const indent = /^\s*/.exec(line3)[0], noteAt = split(line3, python).find((t2) => python ? t2.v === "#" : t2.t === "note")?.at ?? line3.length;
+    const code3 = line3.slice(indent.length, noteAt).trimEnd(), tail = line3.slice(indent.length + code3.length);
+    const add = (text2, cost2) => {
+      const full = (text2.startsWith("		>") ? text2.slice(3) : indent + text2.trimStart()) + tail;
+      if (full !== line3 && (!out.has(full) || out.get(full) > cost2)) out.set(full, cost2);
+    };
+    const put2 = (from, to, text2, cost2) => add(code3.slice(0, from) + text2 + code3.slice(to), cost2);
+    if (!code3) return out;
+    const tokens = split(code3, python), words5 = tokens.filter((t2) => t2.t === "word"), solid = tokens.filter((t2) => t2.t !== "space"), last = solid.at(-1);
+    const plain2 = code3.replace(/[“”„]/g, '"').replace(/[‘’]/g, "'").replace(/[\u00a0\u2009]/g, " ").replace(/[–—−]/g, "-").replace(/×/g, "*").replace(/；/g, ";").replace(/，/g, ",");
+    if (plain2 !== code3) add(plain2, 0.1);
+    if (!python && !/[;{}:,]$/.test(code3) && code3[0] !== "#") add(`${code3};`, 0.5);
+    if (!python && !indent && /^(?!else\b|if\b|while\b|for\b)[\w*\s]+\w\s*\([^;{]*\)$/.test(code3) && all2.slice(all2.indexOf(line3) + 1).find((l) => l.trim())?.trim() !== "{") add(`${code3} {`, 0.3);
+    if (!python && (code3 === "}" || /=\s*\{.*\}$/.test(code3))) add(`${code3};`, 0.6);
+    if (!python && /^(if|while|for)\b.*\)$/.test(code3)) add(`${code3} {`, 1.2);
+    if (!python && /^(if|for|while)\b.*\)\s*;$/.test(code3)) add(code3.replace(/\s*;$/, ""), 1);
+    if (python && /^(if|elif|else|for|while|def|class|try|except|finally)\b/.test(code3) && !code3.endsWith(":")) {
+      add(`${code3.replace(/\s*[{;]$/, "")}:`, 0.5);
+      if (/^(def|class)\s+\w+$/.test(code3)) add(`${code3}():`, 0.8);
+    }
+    const open = tokens.find((t2) => t2.t === "open");
+    if (open) {
+      const q = open.v[0], ends = [...open.v.matchAll(/[),;:\]}]|$/g)].map((m) => open.at + m.index).filter((i) => i > open.at);
+      ends.forEach((i, n) => {
+        put2(i, i, q, 1 + (ends.length - n) * 0.02);
+        if (!python && /\)$/.test(code3.slice(0, i) + ")") && !code3.includes(")", i)) put2(i, i, `${q})`, 1.6);
+      });
+      const before = solid[solid.indexOf(open) - 1];
+      if (before?.t === "word") put2(before.at, before.at, q, 1.3);
+      if (/["']$/.test(code3) && !code3.endsWith(q)) put2(code3.length - 1, code3.length, q, 0.8);
+    }
+    const pairs = { "(": ")", "[": "]", "{": "}" }, stack = [], extra = [];
+    for (const t2 of solid) if (t2.t === "op") {
+      if (pairs[t2.v]) stack.push(t2);
+      else if (")]}".includes(t2.v)) {
+        if (pairs[stack.at(-1)?.v] === t2.v) stack.pop();
+        else extra.push(t2);
+      }
+    }
+    for (const o of stack) if (python || o.v !== "{" || code3.includes("=")) for (const t2 of [...solid.filter((t3) => t3.at > o.at), { at: code3.length, v: "" }]) put2(t2.at, t2.at, pairs[o.v], 1 + (/^[;:{]?$/.test(t2.v) ? 0 : t2.v === ")" || t2.v === "," ? 0.15 : 0.3));
+    for (const e of extra) {
+      put2(e.at, e.at + 1, "", 1);
+      const o = Object.keys(pairs).find((k) => pairs[k] === e.v);
+      for (const t2 of solid) if (t2.at < e.at) put2(t2.at + (t2.t === "word" ? t2.v.length : 0), t2.at + (t2.t === "word" ? t2.v.length : 0), o, 1.1);
+      if (stack.length) put2(e.at, e.at + 1, pairs[stack.at(-1).v], 0.9);
+    }
+    if (bad.stage < 2) solid.forEach((t2, i) => {
+      const n = solid[i + 1];
+      if (n && ["text", "num", "word"].includes(t2.t) && ["text", "num", "word"].includes(n.t) && stack.length + solid.slice(0, i).filter((x) => "([{".includes(x.v)).length) put2(t2.at + t2.v.length, t2.at + t2.v.length, ",", 0.9);
+    });
+    const head = /^(else if|if|while|for|switch)\s*(?!\()([^{;]+?)\s*(\{?)$/.exec(code3);
+    if (!python && head) add(`${head[1]} (${head[2].replace(/:$/, "")})${head[3] ? " {" : ""}`, 0.9);
+    for (const t2 of solid) {
+      if (bad.stage >= 3 && !/assign/.test(message)) break;
+      if (t2.v === "=" && /\b(if|elif|while|return|for)\b[^;]*$/.test(code3.slice(0, t2.at))) put2(t2.at, t2.at + 1, "==", 0.7);
+      if (t2.v === "==" && /^[\w\s*[\].]+==/.test(code3)) put2(t2.at, t2.at + 2, "=", 1.2);
+    }
+    for (const [wrong, right] of [["=<", "<="], ["=>", ">="], ["=!", "!="], ["<>", "!="], ["===", "=="], ["!==", "!="], ["< =", "<="], ["> =", ">="], ["! =", "!="], ["= =", "=="]]) for (let i = code3.indexOf(wrong); i >= 0; i = code3.indexOf(wrong, i + 1)) put2(i, i + wrong.length, right, 0.8);
+    const near = /* @__PURE__ */ new Map();
+    for (const l of all2) for (const w of l === line3 ? [] : l.match(/[A-Za-z_]\w*/g) || []) near.set(w, 0);
+    for (const w of words5) if (!near.has(w.v)) near.set(w.v, words5.filter((x) => x.v === w.v).length > 1 ? 0 : 0.2);
+    for (const w of KNOWN[language2]) if (!near.has(w)) near.set(w, 0.3);
+    const spelling = (w, at, from) => {
+      const most = w.length < 3 ? 0 : w.length < 6 ? 1 : 2, found3 = [];
+      for (const [k, more] of from) if (k !== w && Math.abs(k.length - w.length) <= 2) {
+        const d = k.toLowerCase() === w.toLowerCase() ? 0.3 : w.length > 1 && k.length > 1 ? distance(w, k) : 9;
+        if (d <= most || d === 0.3 || d === 1 && w.length === 2 && k.length === 3 && !more || d === 2 && w.length > 3 && w[0] === k[0]) found3.push([k, 0.6 + d * 0.5 + more]);
+      }
+      found3.sort((a, b) => a[1] - b[1]).slice(0, 6).forEach(([k, cost2]) => put2(at, at + w.length, k, cost2));
+    };
+    for (const t2 of words5) {
+      if (/is not declared|no member called/.test(message) && !message.includes(t2.v)) continue;
+      if (bad.stage >= 3 && !(["NameError", "AttributeError", "ModuleNotFoundError"].includes(problem.error) && problem.text.includes(`'${t2.v}'`))) continue;
+      spelling(t2.v, t2.at, near);
+      if (problem.error === "NameError") put2(t2.at, t2.at + t2.v.length, `"${t2.v}"`, 1.9);
+      for (const k of python ? ["def", "return", "import", "print", "if", "while", "for", "in", "not", "else", "elif", "class"] : ["int", "char", "float", "double", "return", "else", "void", "struct"]) if (t2.v.startsWith(k) && t2.v.length > k.length && !(near.get(t2.v) === 0)) put2(t2.at, t2.at + k.length, `${k} `, 1.2);
+    }
+    if (!python) {
+      for (const t2 of solid) {
+        if (t2.v === ".") put2(t2.at, t2.at + 1, "->", 0.8);
+        else if (t2.v === "->") put2(t2.at, t2.at + 2, ".", 0.8);
+        if (t2.t === "text" && t2.v[0] === "'" && t2.v.length > 3 && t2.v[1] !== "\\") put2(t2.at, t2.at + t2.v.length, `"${t2.v.slice(1, -1)}"`, 0.8);
+        if (t2.t === "text" && t2.v[0] === '"' && t2.v.length === 3) put2(t2.at, t2.at + 3, `'${t2.v[1]}'`, 1);
+        if (t2.v === "and" || t2.v === "or") put2(t2.at, t2.at + t2.v.length, t2.v === "and" ? "&&" : "||", 0.8);
+        if (t2.v === "elif") put2(t2.at, t2.at + 4, "else if", 0.8);
+      }
+      if (/\bfor\b/.test(code3)) {
+        const inside = /\bfor\s*\(([^()]*)\)/.exec(code3);
+        if (inside) {
+          add(code3.replace(inside[1], inside[1].replace(/,/g, ";")), 1);
+          add(code3.replace(inside[1], inside[1].replace(/,(\s*\w+\s*[<>!=])/, ";$1")), 1);
+        }
+      }
+      const at = /^for\s*\(\s*(?=\w+\s*=)/.exec(code3);
+      if (at) put2(at[0].length, at[0].length, "int ", 1);
+      const first = /^(\w+)\s*=(?!=)\s*(.*?);?$/.exec(code3);
+      if (first && /is not declared/.test(message)) {
+        const v = first[2], kind3 = /^"/.test(v) ? [`char ${first[1]}[]`] : /^'/.test(v) ? [`char ${first[1]}`] : /^(&|malloc|calloc)/.test(v) ? [`int *${first[1]}`] : /^\{/.test(v) ? [`int ${first[1]}[]`] : /^\d*\.\d/.test(v) ? [`float ${first[1]}`] : [`int ${first[1]}`, `float ${first[1]}`];
+        kind3.forEach((k, i) => add(k + code3.slice(first[1].length), 1.4 + i));
+      }
+      if (/needs a return type/.test(message)) {
+        add(`int ${code3}`, 0.8);
+        add(`void ${code3}`, 1);
+      }
+      if (/^#?\s*(include|\w*clud\w*)\b/.test(code3)) {
+        const name = /[<"]?\s*([\w.]+)\s*[>"]?\s*;?$/.exec(code3)?.[1] || "";
+        for (const h of HEADERS2) {
+          const d = Math.min(distance(name, h), distance(`${name}.h`, h));
+          if (d <= 2) add(`#include <${h}>`, 0.6 + d * 0.3);
+        }
+      }
+      if (/^#define\b.*[;=]/.test(code3)) add(code3.replace(/\s*=\s*/, " ").replace(/;$/, ""), 1);
+      if (bad.stage < 3 ? /pointer|cannot store/.test(message) : /scanf|number_to_pointer|pointer_to_number|printf_type/.test(message)) for (const t2 of words5) {
+        if (C_WORDS.includes(t2.v) || t2.v in LIBRARY) continue;
+        const before = code3[t2.at - 1];
+        if (before === "&" || before === "*") put2(t2.at - 1, t2.at, "", 1.1);
+        else {
+          put2(t2.at, t2.at, "&", /scanf/.test(message) ? 0.6 : 1);
+          put2(t2.at, t2.at, "*", 1.1);
+        }
+      }
+      if (problem.kind === "printf_type" || problem.kind === "scanf_type") {
+        for (const m of code3.matchAll(/%[-\d.]*(l?[a-z])/g)) for (const s of ["d", "f", "c", "s", "p", "lf", "ld"]) if (s !== m[1] && !(problem.kind === "printf_type" && s === "lf")) put2(m.index + m[0].length - m[1].length, m.index + m[0].length, s, 0.7);
+      }
+      if (/^\}$/.test(code3)) add("", 1.5);
+    } else {
+      const other = { "&&": "and", "||": "or", null: "None", NULL: "None", nil: "None", true: "True", false: "False", function: "def", func: "def" };
+      for (const t2 of solid) if (Object.hasOwn(other, t2.v)) put2(t2.at, t2.at + t2.v.length, other[t2.v], 0.5);
+      if (/&&|\|\|/.test(code3)) add(code3.replace(/\s*&&\s*/g, " and ").replace(/\s*\|\|\s*/g, " or "), 0.5);
+      for (const t2 of solid) if (t2.v === "!") put2(t2.at, t2.at + 1, "not ", 0.7);
+      if (/^(else if|elseif|elsif)\b/.test(code3)) add(`${code3.replace(/^(else if|elseif|elsif)/, "elif").replace(/:?$/, ":")}`, 0.4);
+      const step = /^(?:\+\+|--)?(\w+)(?:\+\+|--)?;?$/.exec(code3);
+      if (step && /\+\+|--/.test(code3)) add(`${step[1]} ${code3.includes("+") ? "+" : "-"}= 1`, 0.5);
+      if (/^print\b\s*[^(\s]/.test(code3)) add(`print(${code3.slice(5).trim().replace(/;$/, "")})`, 0.3);
+      const typed = /^(?:int|float|str|string|String|char|double|var|let|const)\s+(\w+\s*=[^=].*?);?$/.exec(code3);
+      if (typed) add(typed[1], 0.6);
+      if (/^(if|while|elif|for)\b.*\{$/.test(code3)) add(code3.replace(/\s*\{$/, ":"), 0.6);
+      if (/spaces|does not belong|not expected here|outside/.test(message)) {
+        const i = all2.indexOf(line3), width = (l) => /^ */.exec(l.replace(/\t/g, "    "))[0].length, above = all2.slice(0, i < 0 ? 0 : i).filter((l) => l.trim()).reverse();
+        const seen = new Set(above.slice(0, 12).flatMap((l) => [width(l), width(l) + 4]));
+        let n = 0;
+        for (const w of [...above[0]?.trimEnd().endsWith(":") ? [width(above[0]) + 4] : [], ...above[0] ? [width(above[0])] : [], ...seen, 0]) add(`		>${" ".repeat(w)}${code3}`, 0.6 + n++ * 0.1);
+      }
+      for (const m of code3.matchAll(/(\w+(?:\[\w+\])?)\.(?:length|size|len|count)(?:\(\))?/g)) put2(m.index, m.index + m[0].length, `len(${m[1]})`, 0.6);
+      for (const m of code3.matchAll(/\.(push_back|push|add|insert|append)\(/g)) put2(m.index + 1, m.index + 1 + m[1].length, m[1] === "append" ? "add" : "append", 0.8);
+      if (/NoneType/.test(message) || /py_method_none/.test(message)) {
+        const m = /^(\w+)\s*=\s*(\w+)(\.(sort|reverse|append|extend|insert|remove|clear|update|add)\((.*)\))$/.exec(code3);
+        if (m) {
+          if (m[1] === m[2]) add(m[2] + m[3], 0.6);
+          else if (m[4] === "sort") add(`${m[1]} = sorted(${[m[2], m[5]].filter(Boolean).join(", ")})`, 0.7);
+          else if (m[4] === "reverse") add(`${m[1]} = ${m[2]}[::-1]`, 0.8);
+        }
+      }
+      if (/py_is_literal/.test(message)) {
+        add(code3.replace(/\bis not\b/, "!="), 0.5);
+        add(code3.replace(/\bis\b(?! not)/, "=="), 0.6);
+      }
+      if (problem.error === "TypeError") {
+        const thing = /(?:[A-Za-z_]\w*|\d[\d.]*)(?:\([^()]*\)|\[[^\][]*\]|\.\w+)*/y;
+        if (/str/.test(problem.text)) {
+          for (const t2 of solid) if (t2.t === "word" || t2.t === "num") {
+            thing.lastIndex = t2.at;
+            const m = thing.exec(code3);
+            if (!m || PY_WORDS.includes(t2.v) || t2.v === "print" || code3[t2.at - 1] === ".") continue;
+            put2(t2.at, t2.at + m[0].length, `str(${m[0]})`, 0.8 + (t2.t === "num" ? 0.1 : 0));
+            put2(t2.at, t2.at + m[0].length, `int(${m[0]})`, 1.1);
+          }
+        }
+        for (const m of code3.matchAll(/(?<!int\()(?<!float\()input\((?:"[^"]*"|'[^']*')?\)/g)) put2(m.index, m.index + m[0].length, `int(${m[0]})`, 0.5);
+        if (/^def\s+_*init_*\s*\(/.test(code3)) add(code3.replace(/_*init_*/, "__init__"), 0.4);
+        const loop = /^(for\s+\w+\s+in\s+)(\w+|len\(.*\))\s*:$/.exec(code3);
+        if (loop) add(`${loop[1]}range(${loop[2]}):`, 0.6);
+        const method = /^def\s+\w+\s*\(/.exec(code3);
+        if (method && !/\(\s*self/.test(code3) && indent) put2(method[0].length, method[0].length, /\(\s*\)/.test(code3) ? "self" : "self, ", 0.7);
+      }
+      if (problem.error === "KeyError") {
+        for (const t2 of tokens) if (t2.t === "text") {
+          const keys = new Map(all2.flatMap((l) => l === line3 ? [] : [...l.matchAll(/["']([^"']+)["']/g)].map((m) => [m[1], 0])));
+          spelling(t2.v.slice(1, -1), t2.at + 1, keys);
+        }
+      }
+    }
+    if (problem.kind === "out_of_bounds" || problem.error === "IndexError") {
+      for (const t2 of solid) if (t2.v === "<=") put2(t2.at, t2.at + 2, "<", 0.6);
+      for (const m of code3.matchAll(/range\((.*?)\s*\+\s*1\)/g)) put2(m.index, m.index + m[0].length, `range(${m[1]})`, 0.6);
+      for (const m of code3.matchAll(/(\w+)\[len\(\1\)\]/g)) put2(m.index, m.index + m[0].length, `${m[1]}[len(${m[1]}) - 1]`, 0.6);
+    }
+    return out;
+  }
+  function edits(lines, bad, language2) {
+    const out = [], python = language2 === "python", at = bad.line - 1, width = (l) => /^\s*/.exec(l)[0].length;
+    const one = (i, more) => {
+      if (lines[i] !== void 0) for (const [text2, cost2] of corrections(lines[i], lines, language2, bad)) out.push({ line: i + 1, text: text2, cost: cost2 + more });
+    };
+    one(at, 0);
+    const above = [];
+    for (let i = at - 1; i >= 0 && above.length < 3; i--) if (lines[i].trim()) above.push(i);
+    if (bad.stage < 3) above.forEach((i, n) => one(i, 0.25 + n * 0.3));
+    if (bad.problem) {
+      const p = bad.problem, seen = /* @__PURE__ */ new Set([at]), more = (i, cost2) => {
+        if (!seen.has(i)) {
+          seen.add(i);
+          one(i, cost2);
+        }
+      };
+      if (p.name && /NoneType/.test(p.text)) lines.forEach((l, i) => {
+        if (i < at && new RegExp(`^\\s*${p.name}\\s*=`).test(l)) more(i, 0);
+      });
+      if (p.kind === "out_of_bounds" || p.error === "IndexError") lines.forEach((l, i) => {
+        if (/^\s*(for|while)\b/.test(l)) more(i, 0.1);
+      });
+      if (p.error === "TypeError") lines.forEach((l, i) => {
+        if (/\binput\(|^\s*def\s/.test(l)) more(i, 0.1);
+      });
+      if (p.error === "NameError" && p.name) {
+        lines.forEach((l, i) => {
+          if (new RegExp(`^\\s*(def|class)\\s`).test(l)) more(i, 0.6);
+        });
+        if (Object.hasOwn(MODULES, p.name)) out.push({ line: 1, text: `import ${p.name}`, insert: true, cost: 0.2 });
+      }
+    }
+    if (/needs a main function/.test(bad.text)) lines.forEach((l, i) => {
+      const m = /^(\s*\w+\s+)(\w+)\s*\(/.exec(l);
+      if (m && distance(m[2], "main") <= 2) out.push({ line: i + 1, text: `${m[1]}main${l.slice(m[1].length + m[2].length)}`, cost: 0.5 });
+    });
+    if (!python && bad.stage < 2) {
+      const last = lines.findLastIndex((l) => l.trim());
+      out.push({ line: last + 2, text: "}", insert: true, cost: 1.5 });
+      for (let i = 0; i < lines.length; i++) if (/\{\s*(\/\/.*)?$/.test(lines[i])) {
+        const j = lines.findIndex((l, k) => k > i && l.trim() && width(l) <= width(lines[i]));
+        if (j > 0 && !/^\s*\}/.test(lines[j])) out.push({ line: j + 1, text: `${" ".repeat(width(lines[i]))}}`, insert: true, cost: 1.3 });
+      }
+    }
+    return out.sort((a, b) => a.cost - b.cost);
+  }
+  var change2 = (lines, e) => lines.toSpliced(e.line - 1, e.insert ? 0 : 1, e.text);
+  function repair(lines, bad, language2, options, time) {
+    if (bad.problem && !SLIPS.includes(bad.problem.error || bad.problem.kind)) return null;
+    const works = [], tried = /* @__PURE__ */ new Set(), check2 = (e) => {
+      const next = change2(lines, e), source = next.join("\n");
+      if (tried.has(source)) return;
+      tried.add(source);
+      let now = mistake(source, language2, options, false);
+      if (now && !later(now, bad)) return;
+      if (!now || bad.stage >= 3) {
+        now = mistake(source, language2, options);
+        if (now && !later(now, bad)) return;
+      }
+      works.push({ ...e, next, now, score: e.cost + (now ? 1.5 - now.stage * 0.3 : 0) });
+    };
+    const list2 = edits(lines, bad, language2);
+    for (const e of list2) {
+      if (time() > 0.8 || works.length && e.cost > Math.min(...works.map((w) => w.score)) + (bad.problem?.error === "TypeError" ? 0.4 : 0)) break;
+      check2(e);
+    }
+    if (!works.length && bad.stage < 2) for (const e of list2.filter((x) => !x.insert).slice(0, 14)) {
+      if (time() > 0.8) break;
+      for (const [text2, cost2] of [...corrections(e.text, lines, language2, bad)].sort((a, b) => a[1] - b[1]).slice(0, 14)) check2({ line: e.line, text: text2, cost: e.cost + cost2 });
+    }
+    const [best2, ...more] = works.sort((a, b) => a.score - b.score);
+    if (!best2) return null;
+    const other = bad.problem?.error === "TypeError" && !best2.now && more.find((w) => !w.now && w.line === best2.line && /\bint\(/.test(w.text) !== /\bint\(/.test(best2.text));
+    return other ? { ...best2, other: other.text } : best2;
+  }
+  function didYouMean(source, options = {}, language2 = "c", budget = 900) {
+    const start = performance.now(), time = () => (performance.now() - start) / budget;
+    const first = source.split("\n"), fixes = [], limits = { ...options, maxSteps: 400 };
+    let lines = [...first], origin = first.map((_, i) => i + 1), bad = mistake(source, language2, limits);
+    for (let n = 0; bad && n < 6; n++) {
+      const e = time() < 0.8 ? repair(lines, bad, language2, limits, time) : null;
+      if (!e) return { fixes, runs: false, left: bad };
+      const about = { error: bad.error, problem: bad.problem, warning: bad.warning }, line3 = origin[e.line - 1] ?? first.length + 1;
+      if (e.insert) {
+        fixes.push({ line: line3, before: "", after: e.text, insert: true, ...about });
+        origin = origin.toSpliced(e.line - 1, 0, 0);
+      } else {
+        const same2 = line3 && fixes.find((f) => f.line === line3 && !f.insert);
+        if (same2) {
+          same2.after = e.text;
+          same2.other = e.other;
+        } else if (line3) fixes.push({ line: line3, before: first[line3 - 1], after: e.text, other: e.other, ...about });
+      }
+      lines = e.next;
+      bad = e.now;
+    }
+    return { fixes: fixes.sort((a, b) => a.line - b.line), runs: !bad, left: bad };
+  }
+  function applyFixes(source, fixes) {
+    const lines = source.split("\n");
+    for (const f of [...fixes].sort((a, b) => b.line - a.line)) lines.splice(f.line - 1, f.insert ? 0 : 1, f.after);
+    return lines.join("\n");
+  }
+  function changed(a, b) {
+    let s = 0, e = 0;
+    while (s < a.length && s < b.length && a[s] === b[s]) s++;
+    while (e < a.length - s && e < b.length - s && a.at(-1 - e) === b.at(-1 - e)) e++;
+    return [s, a.length - e, b.length - e];
+  }
+
+  // core/guide.js
+  var ABOUT = {
+    variable: ["your variable", "तुमचा व्हेरिएबल"],
+    pointer: ["your pointer", "तुमचा पॉइंटर"],
+    array: ["your array", "तुमचा अ‍ॅरे"],
+    function: ["your function", "तुमचे फंक्शन"],
+    member: ["member of the struct", "struct मधला भाग"],
+    word: ["word of the language", "भाषेतला शब्द"],
+    list: ["your list", "तुमची लिस्ट"],
+    dict: ["your dictionary", "तुमची डिक्शनरी"],
+    attribute: ["name inside the object", "ऑब्जेक्टमधले नाव"],
+    print: ["print on the screen", "स्क्रीनवर छापा"],
+    read: ["read input", "इनपुट वाचा"],
+    loop_all: ["visit every item", "प्रत्येक घटक पाहा"],
+    loop_n: ["repeat a fixed number of times", "ठरावीक वेळा पुन्हा करा"],
+    loop_while: ["repeat while this is true", "हे खरे असेपर्यंत पुन्हा करा"],
+    test: ["do this only if it is true", "खरे असेल तरच करा"],
+    test_else: ["one of two ways", "दोनपैकी एक मार्ग"],
+    first: ["a small complete program", "एक छोटा पूर्ण प्रोग्राम"],
+    include: ["needed for these functions", "या फंक्शनसाठी लागते"],
+    make_int: ["a new whole number", "नवीन पूर्णांक"],
+    make_array: ["five numbers in a row", "ओळीने पाच संख्या"],
+    make_pointer: ["a pointer to {x}", "{x} कडे दाखवणारा पॉइंटर"],
+    make_heap: ["ask for memory on the heap", "heap वर मेमरी मागा"],
+    check_null: ["malloc can fail, so check", "malloc अपयशी होऊ शकते, म्हणून तपासा"],
+    write_through: ["change the box {x} points to", "{x} दाखवतो ती चौकट बदला"],
+    move_pointer: ["move the arrow of {x}", "{x} चा बाण हलवा"],
+    free: ["give the memory back", "मेमरी परत द्या"],
+    clear_pointer: ["so nobody uses freed memory", "म्हणजे free केलेली मेमरी कोणी वापरणार नाही"],
+    end_main: ["the program ended well", "प्रोग्राम नीट संपला"],
+    give_back: ["give a value back", "किंमत परत द्या"],
+    new_function: ["your own function", "तुमचे स्वतःचे फंक्शन"],
+    new_struct: ["put several values together", "अनेक किमती एकत्र ठेवा"],
+    call: ["call your function", "तुमचे फंक्शन वापरा"],
+    add_one: ["add to {x}", "{x} मध्ये मिळवा"],
+    make_list: ["a new list", "नवीन लिस्ट"],
+    make_dict: ["a new dictionary", "नवीन डिक्शनरी"],
+    make_text: ["a new text", "नवीन मजकूर"],
+    append: ["add at the end of {x}", "{x} च्या शेवटी जोडा"],
+    copy: ["a second list with the same items", "त्याच घटकांची दुसरी लिस्ट"],
+    share: ["a second name for the same object", "त्याच ऑब्जेक्टचे दुसरे नाव"],
+    set_key: ["add or change one key", "एक key जोडा किंवा बदला"],
+    sort: ["sort it; gives None back", "क्रमाने लावते; परत None देते"],
+    read_number: ["input is text, so turn it into a number", "इनपुट मजकूर असतो, त्याची संख्या करा"],
+    new_class: ["your own kind of object", "तुमच्या प्रकारचे ऑब्जेक्ट"],
+    try: ["catch an error", "चूक पकडा"],
+    import: ["needed for these functions", "या फंक्शनसाठी लागते"],
+    printf: ["print text and values", "मजकूर आणि किमती छापा"],
+    scanf: ["read a value; needs &", "किंमत वाचा; & लागतो"],
+    malloc: ["ask for memory on the heap", "heap वर मेमरी मागा"],
+    calloc: ["the same, filled with 0", "तेच, पण 0 ने भरलेले"],
+    realloc: ["change the size of a block", "ब्लॉकचा आकार बदला"],
+    strlen: ["length of a text", "मजकुराची लांबी"],
+    strcpy: ["copy a text", "मजकूर कॉपी करा"],
+    strcmp: ["compare texts; 0 means equal", "मजकूर तुलना; 0 म्हणजे सारखे"],
+    strcat: ["join two texts", "दोन मजकूर जोडा"],
+    puts: ["print a text and a new line", "मजकूर आणि नवी ओळ छापा"],
+    putchar: ["print one letter", "एक अक्षर छापा"],
+    getchar: ["read one letter", "एक अक्षर वाचा"],
+    fgets: ["read a whole line", "पूर्ण ओळ वाचा"],
+    sizeof: ["size in bytes", "बाइटमध्ये आकार"],
+    sqrt: ["square root", "वर्गमूळ"],
+    pow: ["power", "घात"],
+    abs: ["without the minus sign", "उणे चिन्हाशिवाय"],
+    rand: ["a random number", "यादृच्छिक संख्या"],
+    exit: ["stop the program", "प्रोग्राम थांबवा"],
+    len: ["how many items", "किती घटक"],
+    range: ["numbers 0, 1, 2, …", "संख्या 0, 1, 2, …"],
+    input: ["read one line as text", "एक ओळ मजकूर म्हणून वाचा"],
+    int: ["turn into a whole number", "पूर्णांकात बदला"],
+    float: ["turn into a decimal number", "दशांश संख्येत बदला"],
+    str: ["turn into text", "मजकुरात बदला"],
+    sum: ["add all items", "सर्वांची बेरीज"],
+    min: ["the smallest", "सर्वात लहान"],
+    max: ["the largest", "सर्वात मोठे"],
+    sorted: ["a new list in order", "क्रमाने नवीन लिस्ट"],
+    enumerate: ["number and item together", "क्रमांक आणि घटक एकत्र"],
+    type: ["which kind of value", "कोणत्या प्रकारची किंमत"],
+    id: ["which object it is", "कोणते ऑब्जेक्ट आहे"],
+    insert: ["add at a place", "ठरावीक जागी जोडा"],
+    pop: ["take an item out", "एक घटक काढून घ्या"],
+    remove: ["remove this value", "ही किंमत काढा"],
+    reverse: ["turn the order around", "क्रम उलटा करा"],
+    index: ["where the value is", "किंमत कुठे आहे"],
+    count: ["how many times", "किती वेळा"],
+    extend: ["add all items of another list", "दुसऱ्या लिस्टचे सर्व घटक जोडा"],
+    clear: ["remove everything", "सर्व काढा"],
+    get: ["value of a key, or None", "key ची किंमत, नाहीतर None"],
+    keys: ["all keys", "सर्व key"],
+    values: ["all values", "सर्व किमती"],
+    items: ["keys with their values", "key आणि किंमत एकत्र"],
+    update: ["add from another one", "दुसऱ्यातून जोडा"],
+    add: ["add one value", "एक किंमत जोडा"],
+    upper: ["to capital letters", "मोठी अक्षरे करा"],
+    lower: ["to small letters", "लहान अक्षरे करा"],
+    split: ["cut into a list of words", "शब्दांची लिस्ट करा"],
+    strip: ["remove spaces at both ends", "दोन्ही टोकांच्या मोकळ्या जागा काढा"],
+    replace: ["put another text in place", "त्या जागी दुसरा मजकूर ठेवा"],
+    join: ["join a list into one text", "लिस्टचा एक मजकूर करा"],
+    find: ["where it is, or -1", "कुठे आहे, नाहीतर -1"],
+    randint: ["a random whole number", "यादृच्छिक पूर्णांक"],
+    choice: ["one random item", "एक यादृच्छिक घटक"],
+    deepcopy: ["copies the lists inside too", "आतल्या लिस्टही कॉपी करते"]
+  };
+  var say = (key, x = "") => (ABOUT[key]?.[getLanguage() === "mr" ? 1 : 0] ?? "").replaceAll("{x}", x);
+  var C_CALLS = { printf: 'printf("$0");', scanf: 'scanf("%d", &$0);', malloc: "malloc(sizeof(int)$0)", calloc: "calloc($0, sizeof(int))", realloc: "realloc($0)", free: "free($0);", strlen: "strlen($0)", strcpy: "strcpy($0)", strcmp: "strcmp($0)", strcat: "strcat($0)", puts: 'puts("$0");', putchar: "putchar($0);", getchar: "getchar()", fgets: "fgets($0)", sizeof: "sizeof($0)", sqrt: "sqrt($0)", pow: "pow($0)", abs: "abs($0)", rand: "rand()", exit: "exit($0);" };
+  var C_WORDS2 = ["int", "char", "float", "double", "void", "struct", "return", "if", "else", "while", "for", "do", "switch", "case", "break", "continue", "const", "long", "unsigned", "NULL"];
+  var PY_CALLS = { print: 1, len: 1, range: 1, input: 1, int: 1, float: 1, str: 1, sum: 1, min: 1, max: 1, sorted: 1, enumerate: 1, abs: 1, type: 1, id: 1 };
+  var PY_WORDS2 = ["True", "False", "None", "and", "or", "not", "in", "is", "if", "elif", "else", "for", "while", "def", "return", "class", "break", "continue", "pass", "import", "from", "try", "except", "global", "del", "lambda"];
+  var PY_METHODS = {
+    list: ["append", "insert", "pop", "remove", "sort", "reverse", "copy", "index", "count", "extend", "clear"],
+    dict: ["get", "keys", "values", "items", "pop", "update", "copy", "clear"],
+    set: ["add", "remove", "update", "copy", "clear"],
+    str: ["upper", "lower", "split", "strip", "replace", "join", "find", "count", "index"],
+    math: ["sqrt", "pow"],
+    random: ["randint", "choice"],
+    copy: ["copy", "deepcopy"],
+    number: []
+  };
+  var NO_VALUES = /* @__PURE__ */ new Set(["sort", "reverse", "copy", "clear", "keys", "values", "items", "upper", "lower", "split", "strip", "pop"]);
+  function quiet(before, python) {
+    let inside = "";
+    for (let i = 0; i < before.length; i++) {
+      const c = before[i], three = before.slice(i, i + 3);
+      if (!inside) {
+        if (python ? c === "#" : before.startsWith("//", i)) inside = "\n";
+        else if (!python && before.startsWith("/*", i)) {
+          inside = "*/";
+          i++;
+        } else if (python && (three === '"""' || three === "'''")) {
+          inside = three;
+          i += 2;
+        } else if (c === '"' || c === "'") inside = c;
+      } else if (c === "\\" && inside !== "\n" && inside !== "*/") i++;
+      else if (before.startsWith(inside, i)) {
+        i += inside.length - 1;
+        inside = "";
+      } else if (c === "\n" && inside.length === 1) inside = "";
+    }
+    return !!inside;
+  }
+  function commas2(s) {
+    const out = [""];
+    let deep = 0;
+    for (const m of s.matchAll(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|./g)) {
+      const c = m[0];
+      if ("([{".includes(c)) deep++;
+      if (")]}".includes(c)) deep--;
+      if (c === "," && !deep) out.push("");
+      else out[out.length - 1] += c;
+    }
+    return out;
+  }
+  var FORMAT = { int: "%d", char: "%c", float: "%.2f", double: "%.2f", long: "%ld", short: "%d", unsigned: "%u", bool: "%d" };
+  function readC(before) {
+    const short = /* @__PURE__ */ new Map();
+    before = before.replace(/typedef\s+struct\s*(\w*)\s*\{([^}]*)\}\s*(\w+)\s*;/g, (_, tag, inside, name) => {
+      short.set(name, tag || name);
+      return `struct ${tag || name} {${inside}};`;
+    });
+    for (const [name, tag] of short) before = before.replace(new RegExp(`(struct\\s+)?\\b${name}\\b`, "g"), (m, s1) => s1 ? m : `struct ${tag}`);
+    before = before.replace(/^([ \t]*(?:int|char|float|double|long)[ \t]+[*\w \t,=&.'"+\-[\]]*[\w\]'"])[ \t]*(?=\n)/gm, "$1;");
+    const structs = {}, functions = [], scopes = [[]];
+    for (const m of before.matchAll(/struct\s+(\w+)\s*\{([^}]*)\}/g)) structs[m[1]] = m[2].split(";").flatMap((d) => variables(d));
+    let returns2 = null, main = false, current = null;
+    const text2 = before.replace(/"(?:\\.|[^"\\\n])*"/g, '""').replace(/struct\s+\w+\s*\{[^}]*\}\s*;/g, "").replace(/\/\/.*|\/\*[\s\S]*?\*\/|^\s*#.*$/gm, "").replace(/=\s*\{[^}]*\}/g, (m) => m.replace(/[{}]/g, (x) => x === "{" ? "[" : "]")).replace(/\bfor\s*\((?:[^()]|\([^()]*\))*\)/g, (m) => m.replace(/;/g, ""));
+    for (const m of text2.matchAll(/([^;{}]*)([;{}])/g)) {
+      const [, part, end] = m, piece = part.trim();
+      if (end === "}") {
+        if (scopes.length > 1) scopes.pop();
+        continue;
+      }
+      const head = /^((?:struct\s+)?\w+[\s*]+)(\w+)\s*\(([^()]*)\)$/.exec(piece);
+      if (end === "{" && head && scopes.length === 1) {
+        const inputs = head[3].trim() === "void" ? [] : commas2(head[3]).flatMap((d) => variables(d)).map((v) => ({ ...v, input: true }));
+        functions.push({ name: head[2], inputs, type: head[1].trim() });
+        returns2 = head[1].trim();
+        main = head[2] === "main";
+        scopes.push([...inputs]);
+        current = head[2];
+        continue;
+      }
+      if (end === "{") {
+        scopes.push(counter(piece));
+        continue;
+      }
+      scopes.at(-1).push(...variables(piece));
+    }
+    const loops = counter(/[^{}]*$/.exec(text2)[0].split(";").slice(/\bfor\s*\([^)]*$/.test(text2) ? 0 : -1).join(";"));
+    const all2 = /* @__PURE__ */ new Map();
+    for (const v of [...scopes.flat(), ...loops]) all2.set(v.name, v);
+    return { structs, functions, names: [...all2.values()].reverse(), top: scopes.length === 1, returns: returns2, main, current, node: short.has("Node") ? "Node" : "struct Node" };
+  }
+  var counter = (s) => {
+    const all2 = [...s.matchAll(/\bfor\s*\(\s*int\s+(\w+)/g)];
+    return all2.map((m) => ({ name: m[1], base: "int", stars: 0, size: null, value: "0" }));
+  };
+  function variables(piece) {
+    const m = /^\s*(?:const\s+|static\s+)*((?:unsigned\s+|signed\s+|long\s+)*(?:int|char|float|double|long|short|unsigned|bool)|struct\s+\w+)\b([\s\S]+)$/.exec(piece);
+    if (!m || /^\s*\*?\s*\w+\s*\(/.test(m[2])) return [];
+    return commas2(m[2]).flatMap((d) => {
+      const n = /^\s*(\**)\s*(\w+)\s*(?:\[\s*(\w*)\s*\])?\s*(?:=\s*([\s\S]*))?$/.exec(d);
+      return n ? [{ name: n[2], base: m[1].replace(/\s+/g, " ").trim(), stars: n[1].length, size: n[3] === void 0 ? null : n[3] || String(commas2((n[4] || "").replace(/^\s*[[{]|[\]}]\s*$/g, "")).filter((x) => x.trim()).length || ""), value: n[4]?.trim() }] : [];
+    });
+  }
+  function linesC(info, before, source) {
+    const out = [], add = (code3, about, x2) => out.push({ code: code3, note: say(about, x2) }), { names: names2 } = info, has = (h) => source.includes(`<${h}>`);
+    const body = (head, inner = "$0") => `${head} {
+    ${inner}
+}`;
+    if (!source.trim()) add('#include <stdio.h>\n\nint main(void)\n{\n    int a = 5;\n    $0printf("%d\\n", a);\n    return 0;\n}\n', "first");
+    if (info.top) {
+      if (!has("stdio.h")) add("#include <stdio.h>", "include");
+      if (!has("stdlib.h")) add("#include <stdlib.h>", "include");
+      if (!has("string.h")) add("#include <string.h>", "include");
+      if (!/\bmain\s*\(/.test(source)) add("int main(void)\n{\n    $0\n    return 0;\n}", "new_function");
+      if (!/\bswap\b/.test(source)) add("void swap(int *a, int *b)\n{\n    int t = *a;\n    *a = *b;\n    *b = t;$0\n}", "new_function");
+      if (!/\badd\b/.test(source)) add("int add(int a, int b)\n{\n    return a + b;$0\n}", "new_function");
+      if (!/\bNode\b/.test(source)) add("struct Node {\n    int data;\n    struct Node *next;$0\n};", "new_struct");
+      return out;
+    }
+    const fresh = (...wanted) => wanted.find((w) => !new RegExp(`\\b${w}\\b`).test(source)) || "value", last = before.trimEnd().split("\n").at(-1) || "";
+    const freed = (n) => new RegExp(`free\\(\\s*${n}\\s*\\)`).test(before), heap = (n) => new RegExp(`\\b${n}\\s*=\\s*(\\([^)]*\\)\\s*)?(malloc|calloc|realloc)\\b`).test(before);
+    const just = /^\s*free\((\w+)\);/.exec(last);
+    if (just) add(`${just[1]} = NULL;`, "clear_pointer");
+    const numbers2 = names2.filter((n) => !n.stars && n.size === null && FORMAT[n.base]), pointers = names2.filter((n) => n.stars === 1 && n.size === null), arrays = names2.filter((n) => n.size !== null && !n.stars), i = fresh("i", "j", "k");
+    for (const p of pointers) if (heap(p.name) && last.includes("alloc") && last.includes(p.name)) add(`if (${p.name} == NULL) return 1;`, "check_null");
+    for (const a of arrays.slice(0, 2)) {
+      if (a.base === "char") {
+        if (a.value) add(`printf("%s\\n", ${a.name});`, "print");
+      } else if (a.size && FORMAT[a.base]) add(body(`for (int ${i} = 0; ${i} < ${a.size}; ${i}++)`, `printf("${FORMAT[a.base]} ", ${a.name}[${i}]);$0`), "loop_all");
+    }
+    for (const p of pointers.slice(0, 3)) {
+      if (freed(p.name)) continue;
+      const same2 = numbers2.find((n) => n.base === p.base);
+      if (p.value === void 0 && same2 && !heap(p.name) && !p.input) add(`${p.name} = &${same2.name};`, "move_pointer", p.name);
+      else if (FORMAT[p.base] && p.base !== "char") {
+        add(`*${p.name} = 10;`, "write_through", p.name);
+        add(`printf("${FORMAT[p.base]}\\n", *${p.name});`, "print");
+      }
+      if (heap(p.name)) add(`free(${p.name});`, "free");
+    }
+    for (const n of numbers2.slice(0, 3)) {
+      const shown = before.includes(`%`) && new RegExp(`printf\\([^;]*\\b${n.name}\\b`).test(before);
+      if (!shown) add(`printf("${FORMAT[n.base]}\\n", ${n.name});`, "print");
+      if (n.value === void 0 && !n.input && n.base === "int" && !new RegExp(`&${n.name}\\b`).test(before)) add(`scanf("%d", &${n.name});`, "read");
+    }
+    const x = numbers2.find((n) => n.base === "int");
+    for (const f of info.functions) if (f.name !== "main" && f.name !== info.current && !before.slice(before.lastIndexOf("\n}")).includes(`${f.name}(`)) {
+      const used = /* @__PURE__ */ new Map(), values2 = f.inputs.map((v) => {
+        const fits = names2.filter((n2) => n2.base === v.base && (n2.stars === v.stars || n2.stars === 0 && v.stars === 1)), k = `${v.base}${v.stars}`, at = used.get(k) || 0;
+        used.set(k, at + 1);
+        const n = fits[fits.length - 1 - at] || fits[0];
+        return !n ? null : n.stars < v.stars && n.size === null ? `&${n.name}` : n.size !== null && !v.stars && v.size === null ? null : n.name;
+      });
+      if (!values2.includes(null)) add(`${f.name}(${values2.join(", ")});`, "call");
+    }
+    if (x) {
+      add(`int *${fresh("p", "q", "r")} = &${x.name};`, "make_pointer", x.name);
+      add(body(`if (${x.name} > 0)`), "test");
+      add(`if (${x.name} > 0) {
+    $0
+} else {
+    
+}`, "test_else");
+      add(body(`while (${x.name} > 0)`, `${x.name}--;$0`), "loop_while");
+    }
+    add(body(`for (int ${i} = 0; ${i} < 5; ${i}++)`), "loop_n");
+    add(`int ${fresh("a", "b", "c", "n")} = 5;`, "make_int");
+    add(`int ${fresh("marks", "numbers", "data")}[5] = {1, 2, 3, 4, 5};`, "make_array");
+    if (has("stdlib.h")) {
+      add(`int *${fresh("p", "q", "r")} = malloc(sizeof(int));`, "make_heap");
+      if (info.structs.Node) add(`${info.node} *${fresh("head", "node", "next")} = malloc(sizeof(${info.node}));`, "make_heap");
+    }
+    add('printf("Hello\\n");', "print");
+    if (info.main) add("return 0;", "end_main");
+    else if (info.returns !== "void" && x && info.returns === "int") add(`return ${x.name};`, "give_back");
+    return out;
+  }
+  function readPython2(before, source) {
+    const kinds = /* @__PURE__ */ new Map(), newest = (n, k) => {
+      kinds.delete(n);
+      kinds.set(n, k);
+    }, functions = [], classes = {};
+    for (const m of source.matchAll(/^( *)def\s+(\w+)\s*\(([^)]*)\)/gm)) if (!m[1]) functions.push({ name: m[2], inputs: commas2(m[3]).map((x) => x.split(/[=:]/)[0].trim()).filter(Boolean), least: commas2(m[3]).filter((x) => x.trim() && !x.includes("=")).length });
+    for (const m of source.matchAll(/^class\s+(\w+)[^\n]*\n((?:[ \t]+.*\n?|\n)*)/gm)) classes[m[1]] = { inputs: commas2(/def\s+__init__\s*\(([^)]*)\)/.exec(m[2])?.[1] || "").slice(1).map((x) => x.trim()).filter(Boolean), names: [...new Set([...m[2].matchAll(/self\.(\w+)\s*=/g)].map((x) => x[1]))], methods: [...m[2].matchAll(/def\s+((?!__)\w+)/g)].map((x) => x[1]) };
+    const kind3 = (v) => {
+      const t2 = v.trim(), other = /^(\w+)(?:\.copy\(\))?$/.exec(t2), made = /^(\w+)\(/.exec(t2);
+      return /^\[|^(list|sorted)\(|\.split\(/.test(t2) ? "list" : /^\{\s*\}|^\{[^{}]*?:|^dict\(/.test(t2) ? "dict" : /^\{|^set\(/.test(t2) ? "set" : /^[fFrR]?["']|^(str|input)\(/.test(t2) ? "str" : /^-?\d|^(int|float|len|sum)\(/.test(t2) ? "number" : classes[made?.[1]] ? made[1] : kinds.get(other?.[1]) || "";
+    };
+    const now = /^ */.exec(before.slice(before.lastIndexOf("\n") + 1))[0].length, lines = before.split("\n");
+    let inside = null;
+    for (let i = lines.length - 2, most = now; i >= 0 && most > 0; i--) {
+      const n = /^ */.exec(lines[i])[0].length;
+      if (!lines[i].trim() || n >= most) continue;
+      if (/^\s*def\s/.test(lines[i])) {
+        inside = i;
+        break;
+      }
+      most = n;
+    }
+    lines.forEach((l, i) => {
+      const def = /^( *)def\s+\w+\s*\(([^)]*)\)/.exec(l);
+      if (def) {
+        if (i === inside) for (const x of commas2(def[2])) {
+          const [n, v] = x.split("=");
+          if (n.trim()) kinds.set(n.trim(), v ? kind3(v) : "");
+        }
+        return;
+      }
+      if (/^ /.test(l) && inside !== null && i < inside) return;
+      if (/^ /.test(l) && inside === null) {
+        let k = i;
+        while (k >= 0 && (/^ /.test(lines[k]) || !lines[k].trim())) k--;
+        if (/^(def|class)\b/.test(lines[k] || "")) return;
+      }
+      const m = /^\s*(\w+)\s*=(?!=)\s*(.+)$/.exec(l), loop = /^\s*for\s+(\w+(?:\s*,\s*\w+)*)\s+in\s+(.*?):/.exec(l);
+      if (m) newest(m[1], kind3(m[2]));
+      if (loop) for (const n of loop[1].split(",")) newest(n.trim(), /^range/.test(loop[2]) ? "number" : "");
+      const mod = /^\s*import\s+(\w+)/.exec(l);
+      if (mod) kinds.set(mod[1], `module ${mod[1]}`);
+    });
+    return { names: [...kinds].filter(([n]) => n !== "self").map(([name, k]) => ({ name, kind: k })).reverse(), self: kinds.has("self"), functions, classes, inside: inside !== null, modules: new Set([...source.matchAll(/^\s*import\s+(\w+)/gm)].map((m) => m[1])), current: inside === null ? null : /def\s+(\w+)/.exec(lines[inside])[1] };
+  }
+  function linesPython(info, before, source) {
+    const out = [], add = (code3, about, x) => out.push({ code: code3, note: say(about, x) }), { names: names2 } = info, free = (...w) => w.find((x) => !new RegExp(`\\b${x}\\b`).test(source)) || "value";
+    const of = (k) => names2.filter((n) => n.kind === k), printed = (n) => new RegExp(`print\\([^\\n]*\\b${n}\\b`).test(before);
+    if (!source.trim()) add("a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)$0\n", "first");
+    if (names2[0] && !names2[0].kind.startsWith("module") && !printed(names2[0].name)) add(`print(${names2[0].name})`, "print");
+    for (const l of of("list").slice(0, 2)) {
+      add(`for ${free("item", "x", "one")} in ${l.name}:
+    $0`, "loop_all");
+      add(`${l.name}.append($0)`, "append", l.name);
+      if (!printed(l.name)) add(`print(${l.name})`, "print");
+      add(`${free("b", "other", "saved")} = ${l.name}`, "share");
+      add(`${free("b", "other", "saved")} = ${l.name}.copy()`, "copy");
+      add(`${l.name}.sort()`, "sort");
+    }
+    for (const d of of("dict").slice(0, 2)) {
+      add(`for key, value in ${d.name}.items():
+    $0`, "loop_all");
+      add(`${d.name}["$0"] = 1`, "set_key");
+      if (!printed(d.name)) add(`print(${d.name})`, "print");
+    }
+    for (const n of of("number").slice(0, 2)) {
+      if (!printed(n.name)) add(`print(${n.name})`, "print");
+      add(`if ${n.name} > 0:
+    $0`, "test");
+      add(`if ${n.name} > 0:
+    $0
+else:
+    `, "test_else");
+      add(`${n.name} += 1`, "add_one", n.name);
+      add(`while ${n.name} > 0:
+    ${n.name} -= 1$0`, "loop_while");
+    }
+    for (const n of names2.filter((x) => x.kind === "str" || x.kind === "").slice(0, 2)) if (!printed(n.name)) add(`print(${n.name})`, "print");
+    const around = before.slice(Math.max(before.lastIndexOf("\ndef "), 0));
+    for (const f of info.functions) if (f.name !== info.current && !around.includes(`${f.name}(`, around.startsWith("\ndef ") ? around.indexOf(":") : 0) && f.least <= names2.length) add(`${f.name}(${f.inputs.slice(0, f.least).map((x, i) => (names2.find((n) => n.name === x) || names2[names2.length - 1 - i] || { name: x }).name).join(", ")})`, "call");
+    add(`for ${free("i", "j", "k")} in range(5):
+    $0`, "loop_n");
+    add(`${free("a", "marks", "data")} = [1, 2, 3]`, "make_list");
+    add(`${free("stock", "ages", "table")} = {"pen": 4, "cap": 9}`, "make_dict");
+    add(`${free("x", "n", "total")} = 5`, "make_int");
+    add(`${free("name", "text")} = input("Name: ")`, "read");
+    add(`${free("n", "number")} = int(input("Number: "))`, "read_number");
+    add('print("Hello")', "print");
+    if (info.inside) {
+      const x = names2.find((n) => n.kind !== "");
+      add(`return ${x ? x.name : names2[0]?.name ?? "None"}`, "give_back");
+    } else {
+      if (!/\badd\b/.test(source)) add("def add(a, b):\n    return a + b$0", "new_function");
+      if (!/class\s+Node\b/.test(source)) add("class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None$0", "new_class");
+    }
+    add('try:\n    $0\nexcept ValueError:\n    print("Not a number")', "try");
+    if (!info.inside) {
+      for (const m of ["math", "random", "copy"]) if (!info.modules.has(m)) add(`import ${m}`, "import");
+    }
+    return out;
+  }
+  function guide(source, at, language2 = "c") {
+    const python = language2 === "python", before = source.slice(0, at), start = before.lastIndexOf("\n") + 1, left = before.slice(start), rest = source.slice(at).split("\n")[0];
+    if (/^\w/.test(rest) || quiet(before, python)) return null;
+    const word = /\w*$/.exec(left)[0], typed = left.trimStart(), above = before.slice(0, start), items2 = [], low = word.toLowerCase();
+    if (/^\d/.test(word)) return null;
+    const add = (show2, code3, note, kind3) => {
+      if (!items2.some((i) => i.show === show2)) items2.push({ show: show2, code: code3, note, kind: kind3 });
+    };
+    const done = (from) => {
+      const t2 = source.slice(from, at);
+      const list2 = items2.filter((i) => i.code.replace("$0", "") !== t2);
+      return list2.length ? { from, typed: t2, items: list2.slice(0, 40) } : null;
+    };
+    const starts2 = (n) => n.toLowerCase().startsWith(low), info = python ? readPython2(before, source) : readC(before), alone = !rest.trim();
+    const call = (n, about = n) => add(`${n}()`, NO_VALUES.has(n) ? `${n}()$0` : `${n}($0)`, say(about), "function");
+    const inside = /(\w+)(?:\[[^\]]*\])?\s*(\.|->)\s*\w*$/.exec(left);
+    if (inside) {
+      if (!python) {
+        const v = info.names.find((n) => n.name === inside[1]);
+        for (const m of info.structs[v?.base.replace("struct ", "")] || []) if (starts2(m.name)) add(m.name, m.name, say("member"), "name");
+      } else {
+        const k = inside[1] === "self" ? Object.keys(info.classes).at(-1) : info.names.find((n) => n.name === inside[1])?.kind || "", c = info.classes[k];
+        if (c) {
+          c.names.filter(starts2).forEach((n) => add(n, n, say("attribute"), "name"));
+          c.methods.filter(starts2).forEach((n) => call(n, "function"));
+        } else for (const n of PY_METHODS[k.replace("module ", "")] || (k ? [] : [.../* @__PURE__ */ new Set([...PY_METHODS.list, ...PY_METHODS.dict, ...PY_METHODS.str])])) if (starts2(n)) call(n);
+      }
+      return done(at - word.length);
+    }
+    if (python ? /^\s*(def|class|from)\s|^\s*for\s+[\w, ]*$/.test(left) && !/^\s*for\s+\w+\s+$/.test(left) : /\b(int|char|float|double|long|struct)\s*[\s*]+\w*$/.test(left) && !/^\s*int\s+m?a?i?n?$/.test(left)) return null;
+    if (python && /^\s*import\s/.test(left)) {
+      for (const m of ["math", "random", "copy"]) if (starts2(m)) add(m, m, say("import"), "word");
+      return done(at - word.length);
+    }
+    const begin = typed.toLowerCase().replace(/\s+/g, " ");
+    if (alone) for (const l of python ? linesPython(info, above + left.slice(0, left.length - typed.length), source) : linesC(info, above, source)) {
+      const first = l.code.replace("$0", "").split("\n")[0];
+      if (first.toLowerCase().startsWith(begin)) add(l.code.replace("$0", "").split("\n").length > 1 ? `${first} …` : first, l.code, l.note, "line");
+    }
+    if (!typed) {
+      items2.splice(12);
+      return done(at);
+    }
+    const lineItems = items2.splice(0), startOfLine = word === typed;
+    if (word) {
+      for (const n of info.names) if (starts2(n.name)) add(n.name, n.name, python ? say(n.kind === "list" ? "list" : n.kind === "dict" ? "dict" : "variable") : `${n.base}${n.stars ? ` ${"*".repeat(n.stars)}` : ""}${n.size !== null ? ` [${n.size}]` : ""}, ${say(n.size !== null ? "array" : n.stars ? "pointer" : "variable")}`, "name");
+      for (const f of info.functions) if (f.name !== "main" && starts2(f.name)) add(`${f.name}(${f.inputs.map((x) => x.name || x).join(", ")})`, `${f.name}($0)`, say("function"), "function");
+      if (python) {
+        for (const c of Object.keys(info.classes)) if (starts2(c)) add(`${c}(${info.classes[c].inputs.join(", ")})`, `${c}($0)`, say("new_class"), "function");
+        for (const n of Object.keys(PY_CALLS)) if (starts2(n)) call(n);
+        for (const w of PY_WORDS2) if (starts2(w)) add(w, w, say("word"), "word");
+      } else {
+        if (!info.top) {
+          for (const [n, code3] of Object.entries(C_CALLS)) if (starts2(n)) {
+            const end = startOfLine && alone;
+            add(`${n}()`, end ? code3 : code3.replace(/;$/, ""), say(n), "function");
+          }
+        }
+        for (const w of C_WORDS2) if (starts2(w)) add(w, w, say("word"), "word");
+      }
+    }
+    const wholeFrom = at - typed.length, words5 = items2.map((i) => ({ ...i, code: startOfLine ? i.code : typed.slice(0, typed.length - word.length) + i.code }));
+    const exact = (w) => w.show.replace(/\(.*/, "").toLowerCase() === low;
+    items2.length = 0;
+    for (const i of [...words5.filter((w) => w.kind !== "word" && !(w.kind === "function" && lineItems.length && startOfLine && !exact(w))), ...lineItems, ...words5]) if (!items2.some((x) => x.show === i.show)) items2.push(i);
+    return word || lineItems.length ? done(wholeFrom) : null;
+  }
+  function accept(source, at, { from }, item) {
+    const indent = /^\s*/.exec(source.slice(source.lastIndexOf("\n", at - 1) + 1, at))[0], code3 = item.code.replace(/\n/g, `
+${indent}`), place2 = code3.indexOf("$0");
+    return { from, text: code3.replace("$0", ""), caret: from + (place2 < 0 ? code3.length : place2) };
   }
 
   // core/story.js
@@ -7449,8 +8289,8 @@ int main(void)
 </span>`;
     }).join("");
   }
-  function makeEditor(root2, { label, onChange, onLine }) {
-    root2.innerHTML = '<div class="editor"><pre aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea></div>';
+  function makeEditor(root2, { label, onChange, onLine, suggest = () => null }) {
+    root2.innerHTML = '<div class="editor"><pre aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-autocomplete="list" aria-controls="guide-list"></textarea></div><div id="guide-list" class="guide" role="listbox" hidden></div>';
     const pre = root2.querySelector("pre"), area = root2.querySelector("textarea");
     let marks = /* @__PURE__ */ new Map();
     area.setAttribute("aria-label", label);
@@ -7464,8 +8304,92 @@ int main(void)
     area.addEventListener("input", () => {
       paint();
       onChange(area.value);
+      if (busy) close();
+      else offer();
+    });
+    const list2 = root2.querySelector(".guide");
+    let found3 = null, chosen = -1, busy = false;
+    const close = () => {
+      found3 = null;
+      chosen = -1;
+      list2.hidden = true;
+      area.removeAttribute("aria-activedescendant");
+    };
+    const pick2 = (i) => {
+      chosen = i;
+      [...list2.children].forEach((e2, n) => e2.setAttribute("aria-selected", n === i));
+      if (i < 0) {
+        area.removeAttribute("aria-activedescendant");
+        return;
+      }
+      const e = list2.children[i];
+      area.setAttribute("aria-activedescendant", e.id);
+      if (e.offsetTop < list2.scrollTop) list2.scrollTop = e.offsetTop;
+      else if (e.offsetTop + e.offsetHeight > list2.scrollTop + list2.clientHeight) list2.scrollTop = e.offsetTop + e.offsetHeight - list2.clientHeight;
+    };
+    function offer(asked = false) {
+      const s = area.selectionStart, g = s === area.selectionEnd ? suggest(area.value, s) : null;
+      if (!g) {
+        close();
+        return;
+      }
+      found3 = { ...g, at: s };
+      list2.setAttribute("aria-label", t("guide_list"));
+      list2.innerHTML = g.items.map((x2, i) => `<div role="option" id="guide-${i}" data-kind="${x2.kind}"><code>${colour(x2.show)}</code><small>${esc(x2.note)}</small></div>`).join("");
+      list2.hidden = false;
+      list2.scrollTop = 0;
+      const box = root2.firstChild, style = getComputedStyle(area), pen = document.createElement("canvas").getContext("2d");
+      pen.font = `${style.fontSize} ${style.fontFamily}`;
+      const before = area.value.slice(0, g.from).split("\n"), x = 52 + pen.measureText(before.at(-1).replace(/\t/g, "    ")).width - box.scrollLeft, y = 8 + 26 * before.length - box.scrollTop;
+      list2.style.left = `${Math.max(0, Math.min(x, root2.clientWidth - list2.offsetWidth))}px`;
+      const room = innerHeight - root2.getBoundingClientRect().top - y, above = room < list2.offsetHeight + 8 && root2.getBoundingClientRect().top + y - 26 > list2.offsetHeight;
+      list2.style.top = `${above ? y - 26 - list2.offsetHeight - 2 : y + 2}px`;
+      pick2(g.typed.trim() || asked ? 0 : -1);
+    }
+    function use(i) {
+      const a = accept(area.value, found3.at, found3, found3.items[i]);
+      area.focus();
+      area.setSelectionRange(a.from, found3.at);
+      busy = true;
+      insert(a.text);
+      busy = false;
+      area.setSelectionRange(a.caret, a.caret);
+      close();
+    }
+    list2.addEventListener("mousedown", (e) => e.preventDefault());
+    list2.addEventListener("click", (e) => {
+      const o = e.target.closest("[role=option]");
+      if (o) use([...list2.children].indexOf(o));
+    });
+    area.addEventListener("blur", close);
+    root2.firstChild.addEventListener("scroll", () => {
+      if (found3) close();
     });
     area.addEventListener("keydown", (e) => {
+      if (e.key === " " && e.ctrlKey) {
+        e.preventDefault();
+        offer(true);
+        return;
+      }
+      if (found3) {
+        const n = found3.items.length;
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          pick2(e.key === "ArrowDown" ? (chosen + 1) % n : chosen <= 0 ? n - 1 : chosen - 1);
+          return;
+        }
+        if ((e.key === "Enter" || e.key === "Tab") && chosen >= 0 && !e.shiftKey) {
+          e.preventDefault();
+          use(chosen);
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+          return;
+        }
+        if (["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(e.key)) close();
+      }
       const { selectionStart: s, selectionEnd: end, value } = area;
       if (e.key === "Tab" && !e.shiftKey && !area.dataset.leave) {
         e.preventDefault();
@@ -7494,6 +8418,9 @@ int main(void)
         area.dispatchEvent(new Event("input"));
       }
     };
+    area.addEventListener("click", () => {
+      close();
+    });
     area.addEventListener("click", () => onLine?.(area.value.slice(0, area.selectionStart).split("\n").length));
     return {
       get value() {
@@ -7514,7 +8441,27 @@ int main(void)
       },
       label(text2) {
         area.setAttribute("aria-label", text2);
-      }
+      },
+      /** Writes the new program as one small change, so that Ctrl+Z takes it back. */
+      change(next) {
+        const old = area.value;
+        if (next === old) return;
+        let a = 0, b = 0;
+        while (a < old.length && a < next.length && old[a] === next[a]) a++;
+        while (b < old.length - a && b < next.length - a && old.at(-1 - b) === next.at(-1 - b)) b++;
+        area.focus({ preventScroll: true });
+        area.setSelectionRange(a, old.length - b);
+        busy = true;
+        if (a === next.length - b) {
+          if (!document.execCommand("delete")) insert("");
+        } else insert(next.slice(a, next.length - b));
+        busy = false;
+      },
+      offer() {
+        area.focus();
+        offer(true);
+      },
+      close
     };
   }
 
@@ -7580,27 +8527,27 @@ int main(void)
     const { before, source } = question;
     if (!/;\s*(\/\/.*|\/\*.*\*\/)?$/.test(source) || /^(for|while|if|else|do|switch|return|case|default|break|continue)\b/.test(source)) return null;
     if ([...said.values()].some((v) => v === null || v === "copy" || v === "gone" || v === "outside")) return null;
-    const original = words3(source), fresh = question.rows.filter((r) => !before.values.has(r.key)), changed = [...said].filter(([k, v]) => before.values.has(k) && before.values.get(k) !== v);
+    const original = words3(source), fresh = question.rows.filter((r) => !before.values.has(r.key)), changed2 = [...said].filter(([k, v]) => before.values.has(k) && before.values.get(k) !== v);
     let options = [];
-    if (fresh.length === 1 && !changed.length) {
+    if (fresh.length === 1 && !changed2.length) {
       const declared = new RegExp(`^(.*?\\b${fresh[0].label.replace(/\W.*/, "")})\\s*(=[^,;]*)?;`).exec(source), value = said.get(fresh[0].key);
       if (!declared || /[[(]/.test(declared[1]) || fresh[0].label.includes("[")) return null;
       const picture = { ...question.after, nodes: question.after.nodes };
       options = value === "unset" ? [`${declared[1]};`] : sources(Object.assign(Object.create(Picture.prototype), picture, { values: before.values }), fresh[0].key, value).map((s) => `${declared[1]} = ${s};`);
     } else if (fresh.length) return null;
-    else if (!changed.length) return { nothing: true };
-    else if (changed.some(([, v]) => v === "freed")) {
-      if (!changed.every(([, v]) => v === "freed")) return null;
-      options = changed.map(([k]) => `free(${names(before, k)[0]});`);
-    } else if (changed.length <= 3) {
-      if (changed.length === 2) {
-        const [[a, x], [b, y]] = changed;
+    else if (!changed2.length) return { nothing: true };
+    else if (changed2.some(([, v]) => v === "freed")) {
+      if (!changed2.every(([, v]) => v === "freed")) return null;
+      options = changed2.map(([k]) => `free(${names(before, k)[0]});`);
+    } else if (changed2.length <= 3) {
+      if (changed2.length === 2) {
+        const [[a, x], [b, y]] = changed2;
         if (before.values.get(a) === y && before.values.get(b) === x) {
           const [one, two] = [names(before, a)[0], names(before, b)[0]], kind3 = before.nodes.get(a).type;
           if (one && two && !kind3.includes("(")) return prove(question, said, [`${kind3}${kind3.endsWith("*") ? "" : " "}t = ${one}; ${one} = ${two}; ${two} = t;`]);
         }
       }
-      const single = changed.map(([k, v]) => names(before, k).flatMap((l) => sources(before, k, v).filter((r) => r !== l).map((r) => {
+      const single = changed2.map(([k, v]) => names(before, k).flatMap((l) => sources(before, k, v).filter((r) => r !== l).map((r) => {
         const step = new RegExp(`^${l.replace(/[^\w]/g, "\\$&")} ([+-]) 1$`).exec(r);
         return step ? `${/^\*/.test(l) ? `(${l})` : l}${step[1]}${step[1]};` : `${l} = ${r};`;
       })).sort((a, b) => cost(a, original) - cost(b, original)));
@@ -7695,14 +8642,14 @@ int main(void)
       if (block2.node.kind === "array") {
         const key = newPlace(block2, "", answers);
         answers = { ...answers, [key]: "" };
-        changed(key);
+        changed2(key);
         open(key);
         return;
       }
       const dict2 = block2.node.type === "dict", text2 = t(dict2 ? "new_key" : "new_attribute", { name: label });
       popup(`heap|${label}+`, `<p>${esc(text2)}</p>${form(text2, "", dict2 ? `placeholder="${esc(t("value_example"))}"` : "")}`);
     }
-    const changed = (key) => {
+    const changed2 = (key) => {
       report = null;
       level = 0;
       focus = key;
@@ -7774,7 +8721,7 @@ int main(void)
       }
       if (b?.dataset.remove !== void 0) {
         answers = removePlace(root2.querySelector(".pop").dataset.key, answers);
-        changed(null);
+        changed2(null);
         return;
       }
       if (b?.dataset.close !== void 0) {
@@ -7816,7 +8763,7 @@ int main(void)
         try {
           const place2 = newPlace(blocks.find((b) => b.label === label), v, answers);
           answers = { ...answers, [place2]: "" };
-          changed(place2);
+          changed2(place2);
           open(place2);
         } catch (x) {
           if (!x.code) throw x;
@@ -7955,13 +8902,13 @@ int main(void)
   function makeLab({ post = null, setCode } = {}) {
     const embedded = !!post;
     let { source, stdin, sample } = embedded ? { source: "", stdin: "", sample: "" } : restore();
-    let result = null, at = 0, board = null, addresses = false, timer = null, playing = null, file = null, told = null;
+    let result = null, at = 0, board = null, addresses = false, help = null, thinking = null, timer = null, playing = null, file = null, told = null;
     const editor = embedded ? null : makeEditor($("editor"), { label: t("own"), onChange: (v) => {
       source = v;
       sample = "";
       $("sample").value = "";
       stopFollowing();
-      later();
+      later2();
     }, onLine: (line3) => {
       if (board || !result?.steps.length) return;
       const i = nearest(line3);
@@ -7969,8 +8916,8 @@ int main(void)
         at = i;
         show2(false);
       }
-    } });
-    const later = () => {
+    }, suggest: (code3, place2) => $("guide").checked ? guide(code3, place2, codeLanguage()) : null });
+    const later2 = () => {
       clearTimeout(timer);
       timer = setTimeout(() => run(true), 350);
     };
@@ -7985,6 +8932,7 @@ int main(void)
       result.options = options;
       stopDrawing(false);
       stopPlaying();
+      findFixes(keep);
       if (!keep || !result.steps.length) at = 0;
       else {
         at = Math.min(at, result.steps.length - 1);
@@ -8003,6 +8951,42 @@ int main(void)
       show2();
       post?.({ type: "problems", warnings: result.warnings.map((w) => ({ line: w.line, text: warningText(w) })), error: result.error || null, problems: result.problems.map((p) => ({ line: p.line, text: problemText(p), story: story(result, p).filter((e) => e.line).map((e) => ({ line: e.line, text: t(`e_${e.role}`) })) })) });
     }
+    function findFixes(typing) {
+      clearTimeout(thinking);
+      help = null;
+      showFixes();
+      if (!source.trim() || !(result.error || result.problems.length || result.warnings.length)) return;
+      thinking = setTimeout(() => {
+        help = didYouMean(source, { stdin, stdinClosed: false }, codeLanguage());
+        showFixes();
+      }, typing ? 500 : 60);
+    }
+    function showFixes() {
+      const box = $("fixes"), fixes = help?.fixes || [], n = fixes.length, mine = !file;
+      box.hidden = !n;
+      if (!n) {
+        box.innerHTML = "";
+        return;
+      }
+      const mark = (text2, from, to) => `${esc(text2.slice(0, from))}${to > from ? `<mark>${esc(text2.slice(from, to))}</mark>` : ""}${esc(text2.slice(to))}`, trim = (s) => s.trim();
+      const why = (f) => f.error ? f.error.message : f.problem ? problemText(f.problem) : warningText(f.warning);
+      const cards = fixes.map((f, i) => {
+        const shift = f.insert || !trim(f.after) || /^\s*/.exec(f.before)[0] === /^\s*/.exec(f.after)[0], old = shift ? trim(f.before) : f.before.trimEnd(), next = shift ? trim(f.after) : f.after.trimEnd(), [s, a, b] = changed(old, next);
+        const spaces = (x) => shift ? x : x.replace(/^ +/, (y) => "·".repeat(y.length));
+        const line3 = (key, html, cls) => `<div class="${cls}"><dt>${t(key)}</dt><dd><code>${html}</code></dd></div>`;
+        const good = (text2, k) => `<div class="try">${f.insert ? line3("fix_add", mark(text2, 0, text2.length), "new") : trim(text2) ? line3(k ? "fix_or" : "fix_maybe", k ? mark(text2, changed(old, text2)[0], changed(old, text2)[2]) : mark(spaces(text2), s, b), "new") : `<div class="new"><dt>${t("fix_remove")}</dt></div>`}${mine ? `<button type="button" data-fix="${i}" data-other="${k}">${t(trim(text2) ? "fix_use" : "fix_remove_go")}</button>` : ""}</div>`;
+        return `<li><p><b>${t("at_line", { line: f.line })}</b>${i || n > 1 ? ` ${esc(why(f))}` : ""}</p><dl>${f.insert ? "" : line3("fix_yours", mark(spaces(old), s, a), "old")}${good(next, 0)}${f.other ? good(trim(f.other), 1) : ""}</dl></li>`;
+      });
+      const left = help.left && (help.left.line || help.left.problem?.line);
+      box.innerHTML = `<h3>${t(n > 1 ? "fix_titles" : "fix_title")}</h3><ol>${cards.join("")}</ol><div class="row">${n > 1 && mine ? `<button type="button" class="main" data-fix="all">${t("fix_all", { n })}</button>` : ""}<p class="quiet">${help.runs ? t(n > 1 ? "fix_runs_all" : "fix_runs") : t("fix_left", { line: left })}</p></div>`;
+    }
+    $("fixes").onclick = (e) => {
+      const b = e.target.closest("[data-fix]");
+      if (!b) return;
+      const all2 = b.dataset.fix === "all", some = all2 ? help.fixes : [help.fixes[Number(b.dataset.fix)]], fixes = some.map((f) => b.dataset.other === "1" ? { ...f, after: f.other } : f);
+      if (embedded) post({ type: "use", source, next: applyFixes(source, fixes) });
+      else editor.change(applyFixes(source, fixes));
+    };
     function status(step) {
       if (step.event === "exit") return t("ended");
       if (step.event === "crash") return t("stopped", { line: step.line });
@@ -8145,6 +9129,12 @@ int main(void)
       $("followed").textContent = file ? t("following", { name: file.name }) : "";
     }
     if (!embedded) {
+      $("guide").checked = load("guide", false);
+      $("guide").onchange = (e) => {
+        save("guide", e.target.checked);
+        if (e.target.checked) editor.offer();
+        else editor.close();
+      };
       editor.value = source;
       $("sample").onchange = (e) => {
         const s = SAMPLES.find((x) => x.id === e.target.value);
@@ -8160,7 +9150,7 @@ int main(void)
       $("stdin").value = stdin;
       $("stdin").oninput = (e) => {
         stdin = e.target.value;
-        later();
+        later2();
       };
       $("follow").onclick = async () => {
         if (file) {
@@ -8178,7 +9168,7 @@ int main(void)
           const f = await handle.getFile();
           if (f.lastModified === file.time) return;
           file.time = f.lastModified;
-          source = await f.text();
+          source = (await f.text()).replace(/\r\n?/g, "\n");
           sample = "";
           $("sample").value = "";
           editor.value = source;
@@ -8198,6 +9188,7 @@ int main(void)
       }
       if (result) {
         show2(false);
+        showFixes();
         board?.redraw();
       }
     }

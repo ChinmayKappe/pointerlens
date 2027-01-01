@@ -77,6 +77,26 @@ const file = 'file://' + path.join(down, 'pointerlens.html');
     await q.click('#practice [data-code=c]'); assert.equal(await q.locator('#progress button').count(), 7);
     await q.context().close();
   });
+  await test('did you mean this line: C and Python', async () => {
+    const q = await open(file);
+    await q.fill('#code', '#include <stdio.h>\nint main(void) {\n    int marks[3] = {4, 5, 6}\n    for (int i = 0; i < 3; i++) {\n        prinft("%d\\n", marks[i]);\n    return 0;\n}\n');
+    await q.waitForSelector('#fixes li'); assert.equal(await q.locator('#fixes li').count(), 3); await shot(q, 'fix');
+    await q.locator('[data-fix="1"]').click(); assert.match(await q.inputValue('#code'), /printf\("%d/); await q.waitForFunction(() => document.querySelectorAll('#fixes li').length === 2);
+    await q.click('[data-fix=all]'); await q.waitForFunction(() => document.getElementById('fixes').hidden); assert.ok(await q.locator('#draw').isVisible());
+    await q.click('#last'); assert.match(await q.locator('#printed').innerText(), /4\s+5\s+6/); await q.focus('#code'); await q.keyboard.press('Control+z'); assert.doesNotMatch(await q.inputValue('#code'), /\{4, 5, 6\};/);
+    await q.click('#lab [data-code=python]'); await q.fill('#code', 'x = "5"\nprint(x + 2)\n'); await q.waitForSelector('[data-other="1"]'); await q.selectOption('#language', 'mr'); assert.match(await q.locator('#fixes').innerText(), /ही ओळ वापरा/); await q.click('[data-other="1"]'); assert.equal(await q.inputValue('#code'), 'x = "5"\nprint(int(x) + 2)\n');
+    await q.fill('#code', 'print("<img src=x onerror=boom()>" + 2)'); await q.waitForSelector('#fixes li'); assert.equal(await q.locator('#fixes img').count(), 0);
+  });
+  await test('the guide: off at first, then a list while typing', async () => {
+    const q = await open(file), type = s => q.keyboard.type(s), shown = () => q.locator('.guide').isVisible();
+    await q.click('#lab [data-code=python]'); await q.fill('#code', ''); await type('pri'); assert.ok(!await shown(), 'off until ticked');
+    await q.fill('#code', ''); await q.check('#guide'); assert.ok(await shown()); await q.keyboard.press('Escape'); assert.ok(!await shown());
+    await type('marks = [40, 55]'); await q.keyboard.press('Enter'); assert.ok(await shown()); await q.keyboard.press('Enter'); assert.equal(await q.inputValue('#code'), 'marks = [40, 55]\n\n', 'Enter on an empty line is only a new line');
+    await type('for'); await shot(q, 'guide'); await q.keyboard.press('Enter'); await type('pri'); await q.keyboard.press('Tab'); assert.equal(await q.inputValue('#code'), 'marks = [40, 55]\n\nfor item in marks:\n    print(item)');
+    await q.keyboard.press('Escape'); await q.keyboard.press('Enter'); await type('marks.'); await q.locator('.guide [role=option]', { hasText: 'append()' }).click(); await type('9'); assert.match(await q.inputValue('#code'), /marks\.append\(9\)$/);
+    await q.keyboard.press('Control+Space'); const box = await q.locator('.guide').evaluate(e => [getComputedStyle(e).overflowY, e.scrollHeight > 0]); assert.equal(box[0], 'auto');
+    await q.reload(); await q.waitForSelector('#memory svg'); assert.ok(await q.locator('#guide').isChecked(), 'remembered'); await q.uncheck('#guide'); await q.focus('#code'); await q.keyboard.press('Control+End'); await type('\npri'); assert.ok(!await shown(), 'off again');
+  });
   await test('time machine for a double free', async () => {
     await p.selectOption('#sample', '13');
     const s = p.locator('.story button'); assert.equal(await s.count(), 3);

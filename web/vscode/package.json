@@ -2,7 +2,7 @@
   "name": "pointerlens",
   "displayName": "PointerLens: C and Python memory visualizer",
   "description": "Draws the memory of the C or Python program you are editing, checks your own drawing of it, and explains memory mistakes. Nothing else to install.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "pointerlens-project",
   "engines": { "vscode": "^1.75.0" },
   "categories": ["Education", "Debuggers", "Visualization"],
@@ -19,7 +19,7 @@
     "keybindings": [{ "command": "pointerlens.open", "key": "ctrl+alt+m", "mac": "cmd+alt+m", "when": "editorLangId == c || editorLangId == cpp || editorLangId == python" }],
     "configuration": {
       "title": "PointerLens",
-      "properties": { "pointerlens.language": { "type": "string", "enum": ["en", "mr"], "enumDescriptions": ["English", "मराठी"], "default": "en", "description": "Language of the explanations." } }
+      "properties": { "pointerlens.language": { "type": "string", "enum": ["en", "mr"], "enumDescriptions": ["English", "मराठी"], "default": "en", "description": "Language of the explanations." }, "pointerlens.guide": { "type": "boolean", "default": false, "description": "Guide: suggest names and whole lines while you type C or Python." } }
     }
   }
 }

@@ -31,6 +31,7 @@ fs.writeFileSync(at('../downloads/pointerlens.html'), single);
 fs.mkdirSync(at('vscode/media'), { recursive: true });
 fs.writeFileSync(at('vscode/media/app.js'), app);
 fs.writeFileSync(at('vscode/media/app.css'), css);
+fs.writeFileSync(at('vscode/media/guide.js'), await bundle('core/guide-extension.js', { format: 'cjs', platform: 'node' }));
 fs.writeFileSync(at('vscode/media/body.html'), /<body>([\s\S]*)<script>/.exec(read('ui/index.html'))[1]);
 execFileSync(at('node_modules/.bin/vsce').pathname, ['package', '--no-dependencies', '--allow-missing-repository', '--skip-license', '-o', at('../downloads/pointerlens-vscode.vsix').pathname], { cwd: at('vscode').pathname, stdio: ['ignore', 'ignore', 'inherit'] });
 

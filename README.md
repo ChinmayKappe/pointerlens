@@ -16,6 +16,8 @@ What it does:
 
 - **Draw your memory**: the student draws what a line will do, by dragging arrows. Fifteen wrong ideas are recognised: seven for C, eight for Python.
 - **The code you drew**: finds the line that the wrong picture is right for, and runs it to be sure.
+- **Did you mean this line?**: for small slips (a missing `;`, a wrong spelling, `=` for `==`, one step too far in a loop). It writes possible corrections, runs the program with each one, and shows a line only if the mistake is gone. Mistakes that are wrong ideas, such as use after free, get no correction: their history explains them.
+- **Guide**: a tick box above the code, off at first. While the student types, a list offers their own names, functions and whole lines that fit the program. Up, Down, Enter or Tab, Escape; Ctrl+Space opens it.
 - **Bug history**: every memory mistake is traced back to the lines that caused it.
 - **Practice**: endless new programs, more often about ideas the student gets wrong. Some ask the student to write the line for a picture.
 - **Class table**: students share a code with counts only; the teacher sees which idea to teach first.
@@ -25,7 +27,7 @@ How it is made (`web/`):
 
 - `engine/`: a small C interpreter with real byte-level memory. It writes the same trace as `trace.py`.
 - `python/`: a small Python interpreter with the same trace format. Names point to objects.
-- `core/`: comparison, wrong ideas, the code you drew, bug history, practice, drawing layout, texts.
+- `core/`: comparison, wrong ideas, the code you drew, corrections (`fix.js`), the guide (`guide.js`), bug history, practice, drawing layout, texts.
 - `ui/`: the page. `vscode/`: the extension. `build.mjs` makes everything in `downloads/` and `site/`.
 
 ```bash

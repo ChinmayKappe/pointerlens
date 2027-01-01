@@ -21,6 +21,7 @@
     <div class="write">
       <div class="row"><div class="codes" role="group" data-label="code_language" aria-label="Programming language"><button type="button" data-code="c" aria-pressed="true">C</button><button type="button" data-code="python" aria-pressed="false">Python</button></div><select id="sample" data-label="sample" aria-label="Example program"></select><button type="button" id="follow" hidden></button></div>
       <p id="followed" class="quiet" aria-live="polite"></p>
+      <label class="tick"><input type="checkbox" id="guide"><span data-t="guide">Guide: suggest code while I type</span></label>
       <div id="editor"></div>
       <label for="stdin" data-t="stdin">Input for scanf (one value per line)</label>
       <textarea id="stdin" class="code" rows="2" spellcheck="false" autocapitalize="off"></textarea>
@@ -32,11 +33,12 @@
         <div class="row slide"><input type="range" id="slider" min="0" aria-label="Step"><output id="count"></output><label class="tick"><input type="checkbox" id="addresses"><span data-t="addresses">Show addresses</span></label></div>
       </div>
       <div id="memory" class="paper"></div>
+      <div id="fixes" aria-live="polite" hidden></div>
       <div class="below"><div id="problems"></div><div id="printed"></div></div>
     </div>
   </div>
   <div class="more"><h2 data-t="more_title">It does more than show memory</h2>
-    <div class="four"><div><h3 data-t="more_1"></h3><p data-t="more_1_text"></p></div><div><h3 data-t="more_2"></h3><p data-t="more_2_text"></p></div><div><h3 data-t="more_3"></h3><p data-t="more_3_text"></p></div><div><h3 data-t="more_4"></h3><p data-t="more_4_text"></p></div></div>
+    <div class="four"><div><h3 data-t="more_1"></h3><p data-t="more_1_text"></p></div><div><h3 data-t="more_2"></h3><p data-t="more_2_text"></p></div><div><h3 data-t="more_3"></h3><p data-t="more_3_text"></p></div><div><h3 data-t="more_4"></h3><p data-t="more_4_text"></p></div><div><h3 data-t="more_5"></h3><p data-t="more_5_text"></p></div><div><h3 data-t="more_6"></h3><p data-t="more_6_text"></p></div></div>
   </div>
 </section>
 <section id="practice" hidden>

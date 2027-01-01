@@ -32,6 +32,32 @@ function report({ error, problems: found, warnings }) {
   problems.set(target.uri, list);
 }
 
+/** "Use this line" in the panel: one change in the real editor, so Undo takes it back. */
+async function use({ source, next }) {
+  const text = target.getText();
+  if (text.replace(/\r\n/g, '\n') !== source) return;                      // the file changed in the meantime
+  const edit = new vscode.WorkspaceEdit();
+  edit.replace(target.uri, new vscode.Range(target.positionAt(0), target.positionAt(text.length)), next);
+  await vscode.workspace.applyEdit(edit);
+}
+
+/** The guide. Off at first: turn on "pointerlens.guide" in Settings. */
+const guideProvider = {
+  provideCompletionItems(document, position) {
+    if (!vscode.workspace.getConfiguration('pointerlens').get('guide')) return null;
+    const { guide, setLanguage } = require('./media/guide.js'); setLanguage(language());
+    const before = document.getText(new vscode.Range(new vscode.Position(0, 0), position)).replace(/\r\n/g, '\n'), all = document.getText().replace(/\r\n/g, '\n');
+    const found = guide(all, before.length, document.languageId === 'python' ? 'python' : 'c');
+    return found?.items.map((x, i) => {
+      const item = new vscode.CompletionItem({ label: x.show, description: x.note }, { line: vscode.CompletionItemKind.Snippet, function: vscode.CompletionItemKind.Function, name: vscode.CompletionItemKind.Variable, word: vscode.CompletionItemKind.Keyword }[x.kind]);
+      item.insertText = new vscode.SnippetString(x.code.replace(/[\\}]|\$(?!0)/g, '\\$&'));
+      item.range = new vscode.Range(position.translate(0, found.from - before.length), position);
+      item.filterText = found.typed + x.show; item.sortText = `!${String(i).padStart(3, '0')}`;
+      return item;
+    });
+  },
+};
+
 async function open(context) {
   const editor = vscode.window.activeTextEditor;
   if (known(editor?.document)) target = editor.document;
@@ -43,6 +69,7 @@ async function open(context) {
     if (m.type === 'ready') send();
     else if (target && m.type === 'line') show(m.line);
     else if (target && m.type === 'problems') report(m);
+    else if (target && m.type === 'use') use(m);
   });
   const body = new TextDecoder().decode(await vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, 'body.html')));
   const uri = f => panel.webview.asWebviewUri(vscode.Uri.joinPath(media, f)), nonce = Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
@@ -56,6 +83,7 @@ function activate(context) {
   let timer;
   context.subscriptions.push(mark, problems,
     vscode.commands.registerCommand('pointerlens.open', () => open(context)),
+    vscode.languages.registerCompletionItemProvider(['c', 'cpp', 'python'], guideProvider, '.', '>', '(', '#'),
     vscode.workspace.onDidChangeTextDocument(e => { if (panel && e.document === target) { clearTimeout(timer); timer = setTimeout(send, 400); } }),
     vscode.window.onDidChangeActiveTextEditor(e => { if (panel && known(e?.document) && e.document !== target) { show(null); target = e.document; send(); } }),
     vscode.window.onDidChangeTextEditorSelection(e => { if (panel && e.kind === vscode.TextEditorSelectionChangeKind.Mouse && e.textEditor.document === target) panel.webview.postMessage({ type: 'line', line: e.selections[0].active.line + 1 }); }),
